@@ -3,7 +3,7 @@
 [![check](https://github.com/wlgptjd333/store-anomaly-service/actions/workflows/ci.yml/badge.svg)](https://github.com/wlgptjd333/store-anomaly-service/actions/workflows/ci.yml)
 
 무인 상점 카메라 영상에서 **사람마다 17가지 이상행동 중 무엇에 가까운지** 예측하고, 기록·통계로 남기는 웹 서비스입니다.
-교과10(자세추정·동작인식) 최종 프로젝트이며, 개인 작업입니다. 학습 영상만 3팀 5명이 함께 촬영했습니다.
+개인 프로젝트입니다. 학습 영상은 5명의 동작을 직접 촬영해 만들었습니다.
 이 저장소 하나에 **모델 학습([`training/`](training/))과 웹 서비스**가 모두 들어 있습니다.
 
 ![동작 17개 — 2D Pose 뼈대](training/docs/images/actions_skeleton.png)
@@ -30,7 +30,7 @@ flowchart LR
 |---|---|
 | [docs/PIPELINE.md](docs/PIPELINE.md) | 'AI 분석 시작' 버튼부터 저장까지 파일·함수 단위 흐름 |
 | [docs/FEATURES.md](docs/FEATURES.md) | 실시간 보기·카메라 주소 관리·대시보드·녹화 꺼내기 — 기능별 설명과 이유 |
-| [docs/TESTING.md](docs/TESTING.md) | 과제 테스트 T01~T10 전체, 만난 오류와 해결, 한계 |
+| [docs/TESTING.md](docs/TESTING.md) | 테스트 T01~T10 전체, 만난 오류와 해결, 한계 |
 | [training/README.md](training/README.md) | 데이터·학습: 촬영 정리 → Pose → 검수 → 학습·평가 |
 | [training/docs/DESIGN_DECISIONS.md](training/docs/DESIGN_DECISIONS.md) | 왜 이렇게 만들었나 — 결정 21개, 대안·근거 숫자·한계 |
 
