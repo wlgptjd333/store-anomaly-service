@@ -27,7 +27,7 @@
 
 ### 1-1. 영상 올리기 — 팀 통일 이름으로
 
-팀 드라이브 `D:\3팀드라이브\공유 자료\S0x\` 에 **통일 번호** 이름으로 둡니다 (11/23 뒷모습부터 이 방식).
+팀 드라이브 `D:\팀드라이브\공유 자료\S0x\` 에 **통일 번호** 이름으로 둡니다 (11/23 뒷모습부터 이 방식).
 
 | 이름 | 뜻 |
 |---|---|
@@ -38,7 +38,7 @@
 - **대응표에 없는 새 사람(S06 ..)** 은 번호를 그대로 씁니다 (S06 → S06).
 - **새 방향(예: 대각선)** 은 대응표에 `view,D,T04,,대각선,` 한 줄을 더하고 `--unified-views T03,T04` 로 읽습니다.
   (`15` 의 `--views` 와 `VIEW_NAMES` 에도 `D` 를 더해야 학습에 들어감)
-- 처음 촬영분(11/13·11/16, 핸드폰 원래 이름 `YYYYMMDD_HHMMSS.mp4`)은 `교과10 동작 영상/` 에서 촬영 시각으로 동작을 정합니다. 새로 찍는 건 이 방식 말고 통일 이름으로.
+- 처음 촬영분(11/13·11/16, 핸드폰 원래 이름 `YYYYMMDD_HHMMSS.mp4`)은 `동작 영상/` 에서 촬영 시각으로 동작을 정합니다. 새로 찍는 건 이 방식 말고 통일 이름으로.
 
 ### 1-1b. 웹 서비스에서 찍힌 영상 가져오기 (IP Webcam 녹화)
 
@@ -108,7 +108,7 @@ python scripts/13_build_sequence_dataset.py      # 30단계 고정 길이 → re
 | `21_temporal_models.py [--test]` | 1D-CNN·GRU 와 ExtraTrees 섞기 (지금 서비스 = ExtraTrees + 1D-CNN) | `temporal_models_cv.csv`, `_per_action.csv` | GPU 약 4분 |
 | `20_more_improvements.py [이름 일부]` | Pose 모델 크기, 단계 수, 떨림 줄이기, TTA, 나무 설정, 시간 자르기 증강 | `more_improvements_cv.csv` | 설정 하나에 1~2분 |
 | `22_gpu_search.py [--only 이름] [--test "a,b"]` | 1D-CNN 크기·평균 개수·mixup·TTA·TCN·Transformer·Pose 11s/11m·섞는 비율 | `gpu_search_*.csv` | GPU, 설정 하나에 1~4분 |
-| `23_mocap_synthetic.py [--views 8,16] [--test]` | 교과12 VICON 3D 를 가상 카메라로 2D 투영한 합성 데이터를 학습에 더하기 | `mocap_synthetic_*.csv` | GPU, 설정 하나에 약 7분 |
+| `23_mocap_synthetic.py [--views 8,16] [--test]` | VICON 모션캡처 3D 를 가상 카메라로 2D 투영한 합성 데이터를 학습에 더하기 | `mocap_synthetic_*.csv` | GPU, 설정 하나에 약 7분 |
 | `24_geo_augment.py [--only rot,all] [--test all]` | Keypoint 회전·시간 늘이기·앞뒤 자르기·화면 위치 이동 증강 | `geo_augment_*.csv` | GPU, 설정 하나에 약 8분 |
 | `25_extra_videos.py --src <폴더> --name <이름> [--labels "파일=A12,..."]` | 학습 목록 밖 영상(새 구도)을 평가용 Sequence 로 | `reports/extra/<이름>/` (Git 제외) | GPU, 영상 5개 약 1분 |
 | `26_camera_robust.py [--only view,crop] [--skip-cv]` | 카메라 구도 강건 (위치 빼기·시점 증강·자르기·VICON·새 구도 학습), 새 구도 정답 확률까지 | `camera_robust_*.csv` | GPU, 설정 하나에 약 10~14분 |
@@ -173,4 +173,4 @@ CPU 에서 Frame 당 11n 65 ms · 11s 123 ms · 11m 266 ms (2026-11-24 fastapi �
 | 서비스 `/health` 가 `ready: false` | `feature_columns.json` 과 코드가 만드는 Feature 이름이 다름 → Feature 코드 복사 누락. `update_model.sh` 다시 |
 | 모델을 바꿨는데 서비스 결과가 그대로 | 모델이 이미지 안에 있음 → `--build fastapi` 안 함 |
 | WSL 에서 `nohup` 으로 돌린 03 이 멈춤 | 창을 닫으면 WSL 이 잠듦 → 터미널을 열어 두거나 `tmux` 안에서 실행 |
-| `01` 에서 "본 촬영일이 아닌 영상" | 핸드폰 원래 이름 영상이 `교과10 동작 영상/` 에 새로 들어옴 → 통일 이름으로 `공유 자료/` 에 두기 |
+| `01` 에서 "본 촬영일이 아닌 영상" | 핸드폰 원래 이름 영상이 `동작 영상/` 에 새로 들어옴 → 통일 이름으로 `공유 자료/` 에 두기 |
