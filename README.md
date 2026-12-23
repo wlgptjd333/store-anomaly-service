@@ -37,7 +37,7 @@ flowchart LR
 | [docs/FEATURES.md](docs/FEATURES.md) | 실시간 보기·카메라 주소 관리·대시보드·녹화 꺼내기 — 기능별 설명과 이유 |
 | [docs/TESTING.md](docs/TESTING.md) | 테스트 T01~T10 전체, 만난 오류와 해결, 한계 |
 | [training/README.md](training/README.md) | 데이터·학습: 촬영 정리 → Pose → 검수 → 학습·평가 |
-| [training/docs/DESIGN_DECISIONS.md](training/docs/DESIGN_DECISIONS.md) | 왜 이렇게 만들었나 — 결정 21개, 대안·근거 숫자·한계 |
+| [training/docs/DESIGN_DECISIONS.md](training/docs/DESIGN_DECISIONS.md) | 왜 이렇게 만들었나 — 결정 22개, 대안·근거 숫자·한계 |
 
 ## 1. 주요 기능
 
