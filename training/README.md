@@ -123,7 +123,7 @@ Sequence CSV (clip 하나 = 파일 하나, 159열)
 | `scripts/18_back_view_experiments.py` | 뒷모습을 학습에 넣었을 때 (정면·측면·뒤 따로, 좌우 반전, 얼굴 관절 빼기, 동작별) → `back_view_*.csv`, `docs/images/back_view_summary.png` |
 | `scripts/08_draw_skeleton_figure.py` | 동작별 뼈대 그림 (영상·얼굴 없이) → `docs/images/actions_skeleton.png` |
 | `scripts/video_hub.py` | 같은 와이파이에서 팀원 핸드폰 영상을 모으는 업로드 서버 (표준 라이브러리만) |
-| `src/feature_utils.py` | 관절각도, 어깨 폭 정규화 (vision-ai-lab 실습 코드) |
+| `src/feature_utils.py` | 관절각도, 어깨 폭 정규화 (vision-ai-lab 실험 코드) |
 | `src/team_feature_utils.py` | 개선 Feature, 몸 크기 정규화 |
 | `src/schema.py` | 관절 17개·각도 4개·골반 위치·body40 이름, Sequence 열 이름, 좌우 반전 — 모든 스크립트와 서비스가 이 한 파일을 씀 |
 | `src/common.py` | 설정 읽기, 장치 고르기, 번호 붙은 스크립트 불러오기(`load_script`) |
@@ -202,7 +202,7 @@ python scripts/03_build_sequences.py --clip T03_S04_A01_T01_F --save-video
 python scripts/03_build_sequences.py --all
 python scripts/05_summarize_sequences.py
 python scripts/04_make_review_sheets.py
-# 6일차 Baseline (승인 목록 configs/approved_clip_manifest.csv 기준, YOLO 다시 안 돌림)
+# 6단계 Baseline (승인 목록 configs/approved_clip_manifest.csv 기준, YOLO 다시 안 돌림)
 python scripts/13_build_sequence_dataset.py
 python scripts/14_train_baseline.py
 python scripts/16_export_unified_labels.py          # 팀 통일 라벨 산출물 (재학습으로 같은 결과 확인)
@@ -244,5 +244,5 @@ python scripts/07_render_overlay.py --subject S04   # YOLO 다시 안 돌림, �
 
 ## 출처
 
-실습 저장소 [`vision-ai-lab/subject10_pose_action`](https://github.com/wlgptjd333/vision-ai-lab/tree/main/subject10_pose_action) 에서 시작했고,
+실험 저장소 [`vision-ai-lab/subject10_pose_action`](https://github.com/wlgptjd333/vision-ai-lab/tree/main/subject10_pose_action) 에서 시작했고,
 2026-11-17 `unmanned-store-anomaly` 저장소로 옮겼고(이전 기록은 그쪽 커밋 `b3d6c32`, `3e0e9a5`), 2026-11-25 그 저장소를 기록째 이 폴더로 합쳤습니다.

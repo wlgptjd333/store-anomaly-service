@@ -1,4 +1,4 @@
-"""README·발표용 동작 그림 — 얼굴 없이 관절 뼈대만 그린다.
+"""README·설명용 동작 그림 — 얼굴 없이 관절 뼈대만 그린다.
 
 원본 영상은 쓰지 않고 Sequence CSV 의 원본 Keypoint(raw_<관절>_x/y/c)만 읽는다.
 동작마다 06 에서 추정한 구간(start_sec ~ end_sec_rule, 사람이 고친 *_final 이 있으면 그것)을

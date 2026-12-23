@@ -2,7 +2,7 @@ from __future__ import annotations
 
 # ==================================================
 # 01_build_manifest.py
-# 3팀 핸드폰 영상 → Action·Subject·Take·View 를 정해 Manifest 만들기 (4일차 STEP 1)
+# 3팀 핸드폰 영상 → Action·Subject·Take·View 를 정해 Manifest 만들기 (4단계 STEP 1)
 # ==================================================
 # 입력: 팀 드라이브의 "교과10 동작 영상/<이름>/<...>/YYYYMMDD_HHMMSS.mp4"
 #   - 한 사람이 동작마다 정면(F) → 측면(S) 순서로 찍힘. 17개 동작을 4명이 돌아가며 촬영.
@@ -45,7 +45,7 @@ UNIFIED_MAP = ROOT / "configs" / "unified_label_map.csv"
 # 핸드폰 원본 이름(YYYYMMDD_HHMMSS)만 읽음 — 같은 폴더에 생긴 다른 자료(예: "5일차 우리꺼 영상")는 건너뜀
 PHONE_NAME = re.compile(r"^\d{8}_\d{6}$")
 
-# (action_id, action_label, 한글 이름, 분류) — 교과12 VICON 촬영 동작 17개 문서와 같은 순서
+# (action_id, action_label, 한글 이름, 분류) — subject12 VICON 촬영 동작 17개 문서와 같은 순서
 ACTIONS = [
     ("A01", "kiosk_slam", "키오스크 내려치기", "property_damage"),
     ("A02", "one_arm_throw", "한 팔로 물건 던지기", "property_damage"),

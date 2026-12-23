@@ -1,7 +1,7 @@
-"""고정 길이 Sequence Dataset — 수업 6일차 Sequence Resampling.
+"""고정 길이 Sequence Dataset — 6단계 Sequence Resampling.
 
 영상마다 길이(Frame 수)가 다르므로, 정해진 구간을 시간 0~1 로 펴서 30단계로 다시 뽑는다
-(앞 30 Frame 을 자르는 게 아니라 구간 전체를 고르게 30개로 — 수업 resample_sequence 와 같은 np.interp 방식).
+(앞 30 Frame 을 자르는 게 아니라 구간 전체를 고르게 30개로 — resample_sequence 와 같은 np.interp 방식).
 
 입력
   configs/approved_clip_manifest.csv   Human QA 를 통과한 170개 + 동작 구간
@@ -9,11 +9,11 @@
   reports/sequences/*_sequence.csv     Frame별 Keypoint (03번)
 
 처리
-  1) 입력 점검: 파일 존재, 구간 안 유효 Frame 수·비율 (수업 6일차 입력 확인 단계)
-  2) 창(window) 두 가지로 자름: segment(06번 동작 구간) / whole(영상 전체, 수업 방식)
+  1) 입력 점검: 파일 존재, 구간 안 유효 Frame 수·비율
+  2) 창(window) 두 가지로 자름: segment(06번 동작 구간) / whole(영상 전체, 기본 방식)
   3) 유효 Frame(pose·feature·body_feature OK, 값이 모두 숫자)만 남기고 시간축 기준 30단계로 보간
   4) Frame 하나의 값(74개)을 모두 저장 → 14번에서 Feature 조합(course38, body40 …)을 골라 씀
-     - 수업 38-D: 어깨 폭 정규화 17관절 x,y + 각도 4
+     - 기본 38-D: 어깨 폭 정규화 17관절 x,y + 각도 4
      - 3팀: 몸 크기 정규화 bn_ 17관절 x,y + 골반 화면 위치(hip_x_img, hip_y_img)
      - 가운데 Frame 값(mid_*)도 함께 저장 → Static vs Sequence 비교용
 
@@ -51,7 +51,7 @@ def ok(s: pd.Series) -> np.ndarray:
 
 
 def resample(values: np.ndarray, times: np.ndarray, steps: int) -> np.ndarray:
-    """(T, F) → (steps, F). 시간을 0~1 로 펴고 고른 간격으로 보간 (수업 resample_sequence 와 같음)."""
+    """(T, F) → (steps, F). 시간을 0~1 로 펴고 고른 간격으로 보간."""
     span = times[-1] - times[0]
     x = (times - times[0]) / span
     tx = np.linspace(0.0, 1.0, steps)

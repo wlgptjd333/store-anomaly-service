@@ -3,7 +3,7 @@
     py scripts\\team_video_hub.py                      # Windows (기본 폴더 D:\\교과10_3팀영상)
     py scripts\\team_video_hub.py --dir E:\\영상 --minutes 0
 
-교과7 tools/share_server.py 의 '공용 보관함'을 영상 모으기에 맞게 줄인 것.
+subject07 tools/share_server.py 의 '공용 보관함'을 영상 모으기에 맞게 줄인 것.
   - 올릴 때 이름을 고르면 <폴더>/<이름>/ 에 핸드폰 원본 파일 이름 그대로 저장한다 (같은 이름은 덮어쓰지 않음).
   - 4자리 번호(기본 3333 고정, --pin 으로 바꿈)를 아는 사람만, 같은 사설망(192.168.x.x 등)에서만 쓸 수 있다. 틀리면 잠시 잠긴다.
   - 영상(mp4·mov 등)과 zip 만 받는다. 파일을 열거나 실행하지 않는다. 지우기 기능은 없다 (서버 PC 에서 직접).
