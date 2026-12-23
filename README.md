@@ -1,10 +1,15 @@
-# 무인 상점 이상행동 감지 — store-anomaly-service
+# 무인 상점 이상행동 인식
+
+카메라 영상에서 **사람마다 17가지 이상행동 중 무엇에 가까운지** 예측하고 기록과 통계로 남기는 웹 서비스입니다.
+모델 학습([`training/`](training/))부터 웹 서비스, GPU 추론 서버까지 이 저장소 하나에 있습니다.
+
+| 90.2% | 88.2% | 약 4.3초 | 약 25 fps |
+|:---:|:---:|:---:|:---:|
+| 처음 보는 사람 · 다른 날 (Test) | 현장처럼 바꾼 영상 (이전 73.7%) | 8초 영상 분석 (RTX 3060) | 실시간 보기 |
 
 [![check](https://github.com/wlgptjd333/store-anomaly-service/actions/workflows/ci.yml/badge.svg)](https://github.com/wlgptjd333/store-anomaly-service/actions/workflows/ci.yml)
 
-무인 상점 카메라 영상에서 **사람마다 17가지 이상행동 중 무엇에 가까운지** 예측하고, 기록·통계로 남기는 웹 서비스입니다.
-개인 프로젝트입니다. 학습 영상은 5명의 동작을 직접 촬영해 만들었습니다.
-이 저장소 하나에 **모델 학습([`training/`](training/))과 웹 서비스**가 모두 들어 있습니다.
+<sub>개인 프로젝트. 학습 영상은 5명의 동작을 촬영한 255개입니다.</sub>
 
 ![동작 17개 — 2D Pose 뼈대](training/docs/images/actions_skeleton.png)
 
@@ -34,7 +39,7 @@ flowchart LR
 | [training/README.md](training/README.md) | 데이터·학습: 촬영 정리 → Pose → 검수 → 학습·평가 |
 | [training/docs/DESIGN_DECISIONS.md](training/docs/DESIGN_DECISIONS.md) | 왜 이렇게 만들었나 — 결정 21개, 대안·근거 숫자·한계 |
 
-## 1. 프로젝트 소개
+## 1. 주요 기능
 
 - 로그인한 사용자가 **영상 업로드** 또는 **IP Webcam**(휴대폰 카메라, 8초 수집)으로 분석을 요청합니다.
 - 서버가 사람마다 관절을 추적해 **17개 동작 중 가장 가까운 것과 Confidence** 를 저장합니다. 30% 미만은 `판단 불확실`로 표시합니다.

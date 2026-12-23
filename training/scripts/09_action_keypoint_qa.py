@@ -1,6 +1,6 @@
-"""동작별 중요 관절 QA (수업 5일차 27번과 같은 기준) + Human QA 작업표.
+"""동작별 중요 관절 QA  + Human QA 작업표.
 
-수업 기준 (하나라도 걸리면 CHECK, 아니면 AUTO_PASS)
+기준 (하나라도 걸리면 CHECK, 아니면 AUTO_PASS)
   pose_ratio           < 0.90   Pose 를 찾은 Frame 비율
   single_person_ratio  < 0.90   정확히 한 명만 잡힌 Frame 비율
   mean_keypoint_conf   < 0.50   전체 관절 Confidence 평균

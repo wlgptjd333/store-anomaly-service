@@ -1,4 +1,4 @@
-"""Approved Manifest 를 사람 단위로 Train / Validation / Test 로 나누고 Data Leakage 를 검사 (수업 5일차 30·31번).
+"""Approved Manifest 를 사람 단위로 Train / Validation / Test 로 나누고 Data Leakage 를 검사.
 
 입력: configs/approved_clip_manifest.csv, configs/subject_split.json
 출력:

@@ -2,9 +2,9 @@ from __future__ import annotations
 
 # ==================================================
 # 05_summarize_sequences.py
-# 3팀 Sequence CSV 136개 → 영상별 QA 요약표 (4일차 STEP 5)
+# 3팀 Sequence CSV 136개 → 영상별 QA 요약표 (4단계 STEP 5)
 # ==================================================
-# 4일차 23번(Sequence 품질 요약)을 clip_id 단위로 확장.
+# 4단계 23번(Sequence 품질 요약)을 clip_id 단위로 확장.
 # 자동으로는 PASS / REVIEW 만 붙인다. RESHOOT · EXCLUDE 는 사람이 영상을 보고 정한다.
 # 기준값(아래 상수)은 3팀 영상 표본을 보고 정한 것이며 모든 팀에 맞는 값은 아니다.
 #
