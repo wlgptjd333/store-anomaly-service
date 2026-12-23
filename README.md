@@ -9,7 +9,7 @@
 
 [![check](https://github.com/wlgptjd333/store-anomaly-service/actions/workflows/ci.yml/badge.svg)](https://github.com/wlgptjd333/store-anomaly-service/actions/workflows/ci.yml)
 
-<sub>개인 프로젝트. 학습 영상은 5명의 동작을 촬영한 255개입니다.</sub>
+<sub>개인 프로젝트 · 진행 중. 학습 영상은 5명의 동작을 촬영한 255개입니다.</sub>
 
 ![동작 17개 — 2D Pose 뼈대](training/docs/images/actions_skeleton.png)
 
