@@ -1,11 +1,11 @@
 """VICON 3D 모션캡처 → 여러 가상 카메라로 2D 투영 → 학습 데이터 늘리기 (2026-11-24 밤).
 
-왜: 실제 영상은 5명 × 17동작 × 3방향(정면·측면·뒤) 255개뿐이다. 교과12 에서 같은 17동작을 VICON 3D 로 찍었으니(1명),
+왜: 실제 영상은 5명 × 17동작 × 3방향(정면·측면·뒤) 255개뿐이다. 별도 촬영에서 같은 17동작을 VICON 3D 로 찍었으니(1명),
     카메라를 원하는 각도·높이·거리에 놓고 2D Keypoint 를 "만들어" 볼 수 있다. 특히 실제로 안 찍은 대각선 각도.
     DESIGN_DECISIONS 9·10번에서 "다음에 해 볼 것"으로 남겨 둔 실험.
 
-입력: 교과12 프로젝트(subject12_vicon_web)가 GLB 에서 뽑은 3D JSON 17개 (30fps, 73 Bone, 미터, Y-up).
-      D001~D017 = 이 저장소 A01~A17 (같은 순서·같은 동작, 교과12 촬영 기록 문서로 확인). 원본은 Git 에 없음.
+입력: 프로젝트(subject12_vicon_web)가 GLB 에서 뽑은 3D JSON 17개 (30fps, 73 Bone, 미터, Y-up).
+      D001~D017 = 이 저장소 A01~A17 (같은 순서·같은 동작, 촬영 기록 문서로 확인). 원본은 Git 에 없음.
 처리:
   1) 앞뒤 VICON 보정 자세(T-pose, 양손 사이 1.2 m 넘게)를 잘라냄 — 실제 영상에는 없는 자세
   2) Bone → COCO 17 관절 (어깨=Arm, 팔꿈치=ForeArm, 손목=Hand, 골반=UpLeg, 무릎=Leg, 발목=Foot,
@@ -182,7 +182,7 @@ def main() -> None:
     ap.add_argument("--test", action="store_true", help="고른 뒤 확인: Train S01~S03 → Validation S04 / Test S05")
     args = ap.parse_args()
     if not args.json_dir.exists():
-        raise SystemExit(f"3D JSON 폴더 없음: {args.json_dir} (교과12 subject12_vicon_web 에서 '전체 추출')")
+        raise SystemExit(f"3D JSON 폴더 없음: {args.json_dir} (subject12_vicon_web 에서 '전체 추출')")
     check_left_right(args.json_dir)
     cfg = g.CONFIGS["1D-CNN 폭 128 · 난수 3개"]           # 지금 서비스 모양
     df, _ = g.load(cfg["data"])

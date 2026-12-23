@@ -1,12 +1,12 @@
-"""동작별 중요 관절 QA (수업 5일차 27번과 같은 기준) + Human QA 작업표.
+"""동작별 중요 관절 QA + Human QA 작업표.
 
-수업 기준 (하나라도 걸리면 CHECK, 아니면 AUTO_PASS)
+기준 (하나라도 걸리면 CHECK, 아니면 AUTO_PASS)
   pose_ratio           < 0.90   Pose 를 찾은 Frame 비율
   single_person_ratio  < 0.90   정확히 한 명만 잡힌 Frame 비율
   mean_keypoint_conf   < 0.50   전체 관절 Confidence 평균
   low_critical_ratio   > 0.20   이 동작의 중요 관절이 Confidence 0.5 미만인 비율
 
-3팀에 맞게 바꾼 점 (docs/DESIGN_DECISIONS.md 11번)
+이 데이터에 맞게 바꾼 점 (docs/DESIGN_DECISIONS.md 11번)
   1) 06 에서 추정한 동작 구간(start ~ end_rule, 사람이 고친 *_final 우선) 안의 Frame 만 본다.
      동작 전후에 서 있는 시간은 판정에 넣지 않는다.
   2) 좌우가 있는 관절은 "둘 중 더 잘 보이는 쪽"의 Confidence 를 쓴다.

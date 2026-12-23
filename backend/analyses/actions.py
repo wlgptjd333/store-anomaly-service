@@ -1,4 +1,4 @@
-"""모델이 예측하는 17개 동작 — 3팀 통일 번호·이름 (2026-11-24 부터).
+"""모델이 예측하는 17개 동작 — 통일 번호·이름 (2026-11-24 부터).
 
 AI 서버의 training_info.json(class_info)과 같은 목록이다. Django 는 화면 표시·예상 동작 선택·대시보드 집계에만 쓴다.
 번호·이름 원본: training/configs/unified_label_map.csv.

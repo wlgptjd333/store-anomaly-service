@@ -1,4 +1,4 @@
-"""Human QA 결과로 학습에 쓸 영상만 고른 Approved Manifest (수업 5일차 28·29번).
+"""Human QA 결과로 학습에 쓸 영상만 고른 Approved Manifest.
 
 입력: configs/clip_manifest.csv, reports/tables/human_qa.csv, reports/tables/segments_auto.csv
 검사: 모든 영상에 human_decision(PASS / RESHOOT / EXCLUDE)이 빠짐없이 적혔는지 — 빈칸이면 멈춤

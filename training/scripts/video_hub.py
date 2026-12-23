@@ -1,9 +1,9 @@
-"""3팀 촬영 영상 모으기 허브 — 같은 와이파이 안에서 핸드폰·PC 로 영상을 올린다 (표준 라이브러리만 사용).
+"""촬영 영상 모으기 허브 — 같은 와이파이 안에서 핸드폰·PC 로 영상을 올린다 (표준 라이브러리만 사용).
 
     py scripts\\team_video_hub.py                      # Windows (기본 폴더 D:\\교과10_3팀영상)
     py scripts\\team_video_hub.py --dir E:\\영상 --minutes 0
 
-교과7 tools/share_server.py 의 '공용 보관함'을 영상 모으기에 맞게 줄인 것.
+파일 공유 서버를 영상 모으기에 맞게 줄인 것.
   - 올릴 때 이름을 고르면 <폴더>/<이름>/ 에 핸드폰 원본 파일 이름 그대로 저장한다 (같은 이름은 덮어쓰지 않음).
   - 4자리 번호(기본 3333 고정, --pin 으로 바꿈)를 아는 사람만, 같은 사설망(192.168.x.x 등)에서만 쓸 수 있다. 틀리면 잠시 잠긴다.
   - 영상(mp4·mov 등)과 zip 만 받는다. 파일을 열거나 실행하지 않는다. 지우기 기능은 없다 (서버 PC 에서 직접).
@@ -69,7 +69,7 @@ def is_local(ip):
 
 PAGE = r"""<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
-<title>3팀 영상 모으기</title><style>
+<title>촬영 영상 모으기</title><style>
 :root{--bg:#f5f7fb;--card:#fff;--line:#e3e8f0;--text:#1c2433;--muted:#5d6b82;--accent:#3366ff;--soft:#eaf0ff;--ok:#0f8a4b;--bad:#d03b3b}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1420;--card:#171f2e;--line:#2a3548;--text:#e8edf6;--muted:#9aa8bf;--accent:#6c8cff;--soft:#1d2a4d;--ok:#4cc58a;--bad:#ff7b7b}}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -88,7 +88,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 details{margin-top:6px}summary{cursor:pointer;color:var(--accent);font-size:13.5px}ul.f{margin:4px 0 0 18px;padding:0;font-size:13px}
 a{color:var(--accent)}button.b{border:0;border-radius:10px;padding:8px 14px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
 </style></head><body><main>
-<h1>3팀 영상 모으기</h1><div class="muted">교과10 동작 영상 · 같은 와이파이 전용 · 핸드폰에서 바로 올려도 됩니다</div>
+<h1>촬영 영상 모으기</h1><div class="muted">동작 영상 · 같은 와이파이 전용 · 핸드폰에서 바로 올려도 됩니다</div>
 
 <div class="card" id="lock"><h2 style="text-align:center">접속 번호 4자리</h2>
 <div class="pin" id="pins"><input inputmode="numeric" autocomplete="off"><input inputmode="numeric" autocomplete="off"><input inputmode="numeric" autocomplete="off"><input inputmode="numeric" autocomplete="off"></div>
@@ -324,7 +324,7 @@ def local_addresses():
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="3팀 촬영 영상을 같은 와이파이에서 모으는 임시 서버")
+    ap = argparse.ArgumentParser(description="촬영 영상을 같은 와이파이에서 모으는 임시 서버")
     default = Path("D:/교과10_3팀영상") if sys.platform.startswith("win") else Path.home() / "team_videos"
     ap.add_argument("--dir", default=str(default), help="영상을 모을 폴더 (그 안에 사람 이름 폴더가 생김)")
     ap.add_argument("--port", type=int, default=8010)
@@ -346,7 +346,7 @@ def main(argv=None):
         print(f"서버를 시작하지 못했습니다: {e}\n(같은 포트로 켜진 창이 있으면 먼저 닫으세요.)")
         return 2
     print("=" * 60)
-    print("  3팀 영상 모으기 서버가 켜졌습니다. 팀원에게 아래 주소와 번호를 알려 주세요.")
+    print("  촬영 영상 모으기 서버가 켜졌습니다. 팀원에게 아래 주소와 번호를 알려 주세요.")
     for ip in (local_addresses() if a.host in ("0.0.0.0", "") else [a.host]):
         print(f"      http://{ip}:{a.port}")
     print(f"\n  접속 번호:  {pin}")

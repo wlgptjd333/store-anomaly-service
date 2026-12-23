@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 # ==================================================
-# team_feature_utils.py — 3팀(무인 상점 이상행동) 추가 Feature
+# team_feature_utils.py — 무인 상점 이상행동용 추가 Feature
 # ==================================================
-# 기본 38-D (feature_utils.py) 는 그대로 두고, 3팀에 필요한 값만 여기에 더한다.
-# 4일차 교재 3팀 항목: "38-D + 상체 기울기 + 원본 위치", "누운 자세·측면·발목 누락 QA"
+# 기본 38-D (feature_utils.py) 는 그대로 두고, 이 문제에 필요한 값만 여기에 더한다.
+# 추가 항목: "38-D + 상체 기울기 + 원본 위치", "누운 자세·측면·발목 누락 QA"
 #
 #   torso_length      어깨 중심 ↔ 골반 중심 거리(px). 측면에서 어깨 폭 대신 쓸 수 있는 기준 길이
 #   shoulder_ratio    어깨 폭 / 몸통 길이. 정면 ≈ 0.6~0.9, 측면 ≈ 0.1~0.3
@@ -24,7 +24,7 @@ TEAM03_FEATURE_NAMES = ["torso_length", "shoulder_ratio", "torso_tilt_deg", "bod
 SCALE_WARN_RATIO = 0.35        # 어깨 폭이 몸통 길이의 35% 보다 작으면 어깨 폭 정규화를 믿기 어려움
 
 # --------------------------------------------------
-# 몸 크기(body scale) 정규화 — 3팀 영상용
+# 몸 크기(body scale) 정규화
 # --------------------------------------------------
 # 어깨 폭만 쓰면 측면에서, 몸통 길이만 쓰면 카메라 쪽으로 눕거나 숙일 때 기준 길이가 0 에 가까워져 값이 튄다.
 # (11/17 표본 18,576 Frame: 골반→가장 먼 관절 거리 / 기준 길이 가 5 를 넘는 비율
@@ -55,7 +55,7 @@ def normalize_by_body_scale(keypoints):
 
 
 def team03_features(keypoints, confidence, img_w: int, img_h: int, kp_conf: float = 0.5) -> dict:
-    """원본 Keypoint(px) 17×2 → 3팀 추가 Feature dict. 계산할 수 없으면 빈 칸("")."""
+    """원본 Keypoint(px) 17×2 → 추가 Feature dict. 계산할 수 없으면 빈 칸("")."""
     kp = np.asarray(keypoints, dtype=np.float32)
     conf = np.asarray(confidence, dtype=np.float32)
     out = {name: "" for name in TEAM03_FEATURE_NAMES}

@@ -2,19 +2,19 @@ from __future__ import annotations
 
 # ==================================================
 # 03_build_sequences.py
-# 3팀 MP4 → Frame 마다 Pose → 정규화 38-D + 3팀 Feature → <clip_id>_sequence.csv (4일차 STEP 4)
+# 촬영 MP4 → Frame 마다 Pose → 정규화 38-D + 추가 Feature → <clip_id>_sequence.csv
 # ==================================================
-# 교과10 3일차 18번(영상 → 38-D CSV)을 바탕으로 4일차 교재의 확장 사항을 더함:
+# 영상 → 38-D CSV 변환에 다음 확장을 더함:
 #   - 출력 이름을 clip_id 로 → 같은 동작 여러 영상이 덮어써지지 않음
 #   - 출처(clip_id·subject·action·view), 시간(frame_id·time_sec·fps), 화면 크기
 #   - 품질: pose_ok / feature_ok / fail_reason / 사람 수 / 관절별 Confidence / 기준 관절(어깨·골반) 상태
 #   - 원본 Keypoint 17×(x, y, conf) 를 따로 저장 (정규화로 위치 정보가 사라지지 않게)
-#   - 3팀 Feature: 상체 기울기·몸 상자 비율·골반 화면 위치 등 (src/team_feature_utils.py)
+#   - 추가 Feature: 상체 기울기·몸 상자 비율·골반 화면 위치 등 (src/team_feature_utils.py)
 #   - 몸 크기 정규화 좌표 bn_* 34개: 어깨 폭 정규화(38-D)가 측면·누운 자세에서 튀는 문제를 보완
 #   - 사람 상자(box_x1~y2): 화면 끝에 몸이 잘렸는지 QA 에서 확인
 #   - Confidence 가 낮다고 Frame 을 버리지 않고 상태만 기록
 #
-# 실행 (교재 순서: 1개 → 2~3개 → 같은 동작 여러 개 → 17개 대표 → 전체):
+# 실행 (순서: 1개 → 2~3개 → 같은 동작 여러 개 → 17개 대표 → 전체):
 #   python scripts/03_build_sequences.py --clip T03_S04_A01_T01_F
 #   python scripts/03_build_sequences.py --clip T03_S04_A01_T01_F --save-video
 #   python scripts/03_build_sequences.py --all
@@ -43,7 +43,7 @@ from src.team_feature_utils import (SCALE_WARN_RATIO, TEAM03_FEATURE_NAMES,  # n
                                     normalize_by_body_scale, team03_features)
 from src.schema import ANGLES as ANGLE_NAMES  # noqa: E402
 
-# 교과10 16번과 같은 38-D 이름: 관절 17개 × (x, y) + 관절각도 4개
+# 기본 38-D 이름: 관절 17개 × (x, y) + 관절각도 4개
 KP_NAMES = COCO_KEYPOINT_NAMES
 FEATURE_NAMES = [f"{n}_{k}" for n in KP_NAMES for k in ("x", "y")] + ANGLE_NAMES
 CORE = [LEFT_SHOULDER, RIGHT_SHOULDER, LEFT_HIP, RIGHT_HIP]       # 정규화 기준 관절
@@ -60,7 +60,7 @@ META = ["clip_id", "subject_id", "action_id", "action_label", "view", "source_ty
         "hip_center_x", "hip_center_y", "shoulder_width",
         "body_feature_ok", "body_scale", "body_scale_src"]
 RAW = [f"raw_{n}_{k}" for n in KP_NAMES for k in ("x", "y", "c")]
-# 몸 크기(body scale) 정규화 좌표 34개: 측면·누운 자세에서도 값이 튀지 않음 (38-D 는 수업 형식 그대로 둠)
+# 몸 크기(body scale) 정규화 좌표 34개: 측면·누운 자세에서도 값이 튀지 않음 (38-D 는 기본 형식 그대로 둠)
 BODY_NAMES = [f"bn_{n}_{k}" for n in KP_NAMES for k in ("x", "y")]
 COLUMNS = META + FEATURE_NAMES + BODY_NAMES + TEAM03_FEATURE_NAMES + RAW
 

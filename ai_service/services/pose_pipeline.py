@@ -6,7 +6,7 @@ Frame 하나의 Feature 는 학습 때(training/scripts/03_build_sequences.py)�
   Pose 있음 · 어깨 폭 정규화 성공(feature_ok) · 몸 크기 정규화 성공(body_feature_ok) · 40개 값이 모두 숫자
 
 학습 때와 다른 점 하나: 학습 영상에는 사람이 한 명이라 가장 확실한 사람 1명만 썼다.
-서비스에서는 ByteTrack 으로 사람마다 Track ID 를 붙여 사람별로 따로 모은다 (교과10 8일차 방식).
+서비스에서는 ByteTrack 으로 사람마다 Track ID 를 붙여 사람별로 따로 모은다.
 """
 from __future__ import annotations
 

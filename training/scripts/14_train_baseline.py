@@ -1,16 +1,16 @@
-"""Action Recognition Baseline — 수업 6일차 (Random Forest, 사람 단위 평가, 한 번에 조건 하나씩 비교).
+"""Action Recognition Baseline — 기준 모델 (Random Forest, 사람 단위 평가, 한 번에 조건 하나씩 비교).
 
 규칙
   - 고르는 데 쓰는 것: Validation(S04, Train S01~S03 으로 학습) + S01~S04 사람 단위 4-fold
-  - Test(S05, 다른 날 촬영)는 고른 뒤 마지막에 한 번만 본다 (수업 PART 8)
+  - Test(S05, 다른 날 촬영)는 고른 뒤 마지막에 한 번만 본다
   - 모델·하이퍼파라미터는 configs/baseline_config.json 하나로 고정 → 실험마다 바꾸는 건 Feature·창·Static 여부 하나뿐
 
-실험 (기준 = 3팀 body40 · 동작 구간 · Sequence 30단계)
-  course38_whole   수업 그대로: 어깨 폭 38-D, 영상 전체
-  course38_seg     수업 38-D + 동작 구간
-  course34_seg     수업 38-D 에서 각도 제외 (수업 실험 32)
-  course38_static  수업 38-D 가운데 Frame 1개 (수업 실험 38)
-  body40_seg       3팀 기준 모델
+실험 (기준 = 제안 방식 body40 · 동작 구간 · Sequence 30단계)
+  course38_whole   기본 방식: 어깨 폭 38-D, 영상 전체
+  course38_seg     기본 38-D + 동작 구간
+  course34_seg     기본 38-D 에서 각도 제외
+  course38_static  기본 38-D 가운데 Frame 1개
+  body40_seg       제안 모델
   body40_whole     기준에서 창만 영상 전체로
   body40_static    기준에서 가운데 Frame 1개로
   body38_seg       기준에서 골반 화면 위치 제외
@@ -18,7 +18,7 @@
 
 출력
   reports/tables/baseline_experiments.csv     실험별 Validation·4-fold 결과
-  reports/tables/baseline_predictions.csv     기준·수업 모델의 Validation/Test 영상별 예측·확신도
+  reports/tables/baseline_predictions.csv     기준·기본 모델의 Validation/Test 영상별 예측·확신도
   reports/tables/baseline_per_action.csv      동작별 Precision·Recall·F1 (Validation, Test)
   reports/tables/baseline_wrong_clips.csv     틀린 영상과 원인 추적용 정보
   reports/tables/baseline_test.csv            마지막 Test 결과
@@ -63,11 +63,11 @@ FSETS = {
 }
 # (이름, Feature 조합, 창, 방식, 기준과 다른 점)
 EXPERIMENTS = [
-    ("course38_whole", "course38", "whole", "sequence", "수업 그대로 (어깨 폭 38-D, 영상 전체)"),
-    ("course38_seg", "course38", "segment", "sequence", "수업 38-D + 동작 구간"),
-    ("course34_seg", "course34", "segment", "sequence", "수업 38-D 에서 각도 4개 제외"),
-    ("course38_static", "course38", "segment", "static", "수업 38-D, 가운데 Frame 1개"),
-    ("body40_seg", "body40", "segment", "sequence", "3팀 기준 (몸 크기 + 각도 + 골반 위치, 동작 구간)"),
+    ("course38_whole", "course38", "whole", "sequence", "기본 방식 (어깨 폭 38-D, 영상 전체)"),
+    ("course38_seg", "course38", "segment", "sequence", "기본 38-D + 동작 구간"),
+    ("course34_seg", "course34", "segment", "sequence", "기본 38-D 에서 각도 4개 제외"),
+    ("course38_static", "course38", "segment", "static", "기본 38-D, 가운데 Frame 1개"),
+    ("body40_seg", "body40", "segment", "sequence", "제안 방식 (몸 크기 + 각도 + 골반 위치, 동작 구간)"),
     ("body40_whole", "body40", "whole", "sequence", "기준에서 창만 영상 전체"),
     ("body40_static", "body40", "segment", "static", "기준에서 가운데 Frame 1개"),
     ("body38_seg", "body38", "segment", "sequence", "기준에서 골반 화면 위치 2개 제외"),
@@ -155,7 +155,7 @@ def main() -> None:
               f"4-fold {np.mean(f_acc):.3f}±{np.std(f_acc):.3f} | 5 seeds {np.mean(seed_acc):.3f}±{np.std(seed_acc):.3f}")
     pd.DataFrame(results).to_csv(TABLES / "baseline_experiments.csv", index=False, encoding="utf-8-sig")
 
-    # ── 마지막 Test (S05) — 기준 모델과 수업 그대로 모델만, 각각 두 가지 학습 범위로 ──
+    # ── 마지막 Test (S05) — 기준 모델과 기본 방식 모델만, 각각 두 가지 학습 범위로 ──
     test_rows, per_action = [], []
     cms = {}
     for name in (MAIN, COURSE):
@@ -238,7 +238,7 @@ def main() -> None:
         else:
             acc, f1 = tst[(MAIN, "train S01~S03")]["test_accuracy"], tst[(MAIN, "train S01~S03")]["test_macro_f1"]
         ax.set_title(f"{title}\n정확도 {acc:.1%} · macro F1 {f1:.3f} (영상 34개 = 동작 17 × 정면·측면)", fontsize=11)
-    fig.suptitle("3팀 기준 모델 (몸 크기 정규화 + 각도 + 골반 위치, 동작 구간 30단계, Random Forest) — Train S01~S03 로 학습\n"
+    fig.suptitle("제안 모델 (몸 크기 정규화 + 각도 + 골반 위치, 동작 구간 30단계, Random Forest) — Train S01~S03 로 학습\n"
                  "대각선(흰 글자)이 맞힌 수, 빨간 글자가 틀린 칸", fontsize=12)
     fig.tight_layout()
     fig.savefig(IMG / "baseline_confusion.png", dpi=100, facecolor="white", bbox_inches="tight")
@@ -251,7 +251,7 @@ def main() -> None:
     axes[1].bar(by_step.index, by_step.values, color="#3a9e5c")
     axes[1].set_title("동작 구간의 어느 시점을 봤나 (30단계별 중요도 합)", fontsize=11)
     axes[1].set_xlabel("구간 시작 0 → 끝 29")
-    fig.suptitle("3팀 기준 모델 Feature 중요도 (Random Forest, Train S01~S03)", fontsize=12)
+    fig.suptitle("제안 모델 Feature 중요도 (Random Forest, Train S01~S03)", fontsize=12)
     fig.tight_layout()
     fig.savefig(IMG / "baseline_importance.png", dpi=100, facecolor="white", bbox_inches="tight")
     print("figures saved")

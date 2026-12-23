@@ -2,7 +2,7 @@ from __future__ import annotations
 
 # ==================================================
 # 02_check_videos.py
-# Manifest 의 모든 MP4 검사 (4일차 STEP 2)
+# Manifest 의 모든 MP4 검사
 # ==================================================
 # - 파일 존재, 열림, FPS, 기록된 Frame 수, 실제로 끝까지 읽힌 Frame 수, 재생시간, 화면 크기
 # - 실제 디코딩 Frame 수가 기록값과 3% (최소 10 Frame) 넘게 다르면 decode_ok = 0

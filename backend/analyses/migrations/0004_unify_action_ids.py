@@ -1,4 +1,4 @@
-"""동작 번호·이름을 3팀 통일 번호로 (A01 → A001, kiosk_slam → kiosk_tap, 키오스크 내려치기 → 키오스크 두드리기 ...).
+"""동작 번호·이름을 통일 번호로 (A01 → A001, kiosk_slam → kiosk_tap, 키오스크 내려치기 → 키오스크 두드리기 ...).
 
 1) 번호 칸을 4글자로 늘리고  2) 이미 저장된 기록을 새 번호·이름으로 바꾼다:
    PersonPrediction.action_id·action_label·top3·windows(JSON), AnalysisJob.expected_action,
