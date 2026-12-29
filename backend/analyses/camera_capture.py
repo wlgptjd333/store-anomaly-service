@@ -35,16 +35,16 @@ def capture_clip(camera_name: str, out_path: Path, seconds: float | None = None)
     from .models import Camera
     cam = Camera.objects.filter(name=camera_name, enabled=True).first()
     if cam is None:
-        raise CaptureError(f"허용되지 않은 카메라입니다: {camera_name}")
+        raise CaptureError(f"허용되지 않은 카메라: {camera_name}")
     url, degrees = cam.url, cam.rotation
     seconds = seconds or settings.CAPTURE_SECONDS
     cap = open_camera(url, settings.CAPTURE_CONNECT_TIMEOUT_SECONDS)
     if not cap.isOpened():
-        raise CaptureError(f"카메라 '{camera_name}'에 연결하지 못했습니다. 휴대폰 IP Webcam 앱이 켜져 있고 같은 네트워크인지 확인하세요.")
+        raise CaptureError(f"카메라 '{camera_name}' 연결 실패. 휴대폰 IP Webcam 앱과 같은 네트워크인지 확인")
     ok, frame = cap.read()
     if not ok:
         cap.release()
-        raise CaptureError(f"카메라 '{camera_name}'에서 화면을 받지 못했습니다.")
+        raise CaptureError(f"카메라 '{camera_name}' 화면 수신 실패")
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     frame = rotate(frame, degrees)
@@ -62,7 +62,7 @@ def capture_clip(camera_name: str, out_path: Path, seconds: float | None = None)
     cap.release()
     elapsed = time.monotonic() - start
     if elapsed < seconds * 0.5 or len(frames) < 10:
-        raise CaptureError(f"카메라 연결이 중간에 끊겼습니다 ({elapsed:.1f}초 / {len(frames)} Frame 수집).")
+        raise CaptureError(f"카메라 연결 끊김 ({elapsed:.1f}초 / {len(frames)} Frame 수집).")
 
     # 휴대폰 스트림은 FPS 표시가 부정확해 실제로 받은 Frame 수 / 시간으로 저장한다
     fps = max(1.0, len(frames) / elapsed)

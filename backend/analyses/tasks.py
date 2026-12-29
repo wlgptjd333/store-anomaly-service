@@ -93,7 +93,7 @@ def run_analysis(self, job_id: int) -> str:
         return "FAILURE"
     except Exception as exc:                     # 예상 못 한 오류도 상태는 반드시 남긴다
         log.exception("analysis job %s failed", job_id)
-        _fail(job, f"처리 중 오류가 발생했습니다: {type(exc).__name__}")
+        _fail(job, f"처리 중 오류: {type(exc).__name__}")
         return "FAILURE"
 
     # ③ 재생용 사본을 완료 '전에' 만든다 → 화면이 완료를 받는 순간 영상도 바로 재생된다

@@ -35,17 +35,17 @@ def allowed_networks_text() -> str:
 def validate_camera_url(url: str) -> None:
     p = urlsplit(url)
     if p.scheme not in ("http", "https"):
-        raise ValidationError("http:// 주소만 쓸 수 있습니다 (예: 192.168.0.10:8080).")
+        raise ValidationError("http:// 주소만 가능 (예: 192.168.0.10:8080)")
     try:
         _ = p.port                      # 잘못된 포트면 여기서 ValueError
     except ValueError as exc:
-        raise ValidationError("포트 번호가 올바르지 않습니다.") from exc
+        raise ValidationError("잘못된 포트 번호") from exc
     try:
         ip = ipaddress.ip_address(p.hostname or "")
     except ValueError as exc:
-        raise ValidationError("휴대폰 IP 를 숫자로 적어 주세요 (IP Webcam 앱 화면 아래 주소, 예: 192.168.0.10:8080).") from exc
+        raise ValidationError("휴대폰 IP 는 숫자로 입력 (IP Webcam 앱 화면 아래 주소, 예: 192.168.0.10:8080).") from exc
     if not any(ip in net for net in settings.CAMERA_ALLOWED_NETWORKS):
-        raise ValidationError(f"같은 와이파이(내부망) 주소만 쓸 수 있습니다. 허용 범위: {allowed_networks_text()}")
+        raise ValidationError(f"같은 와이파이(내부망) 주소만 가능. 허용 범위: {allowed_networks_text()}")
 
 
 def probe(url: str, rotation: int = 0) -> dict:
@@ -55,10 +55,10 @@ def probe(url: str, rotation: int = 0) -> dict:
     cap = open_camera(url, 5)
     try:
         if not cap.isOpened():
-            return {"ok": False, "message": "연결하지 못했습니다. 휴대폰 IP Webcam 앱에서 '서버 시작'을 눌렀는지, 같은 와이파이인지, 주소가 맞는지 확인하세요."}
+            return {"ok": False, "message": "연결 실패. 휴대폰 IP Webcam 앱의 '서버 시작', 같은 와이파이, 주소 확인"}
         ok, frame = cap.read()
         if not ok:
-            return {"ok": False, "message": "연결은 됐지만 화면을 받지 못했습니다. 주소 끝이 /video 인지 확인하세요."}
+            return {"ok": False, "message": "연결됐지만 화면 수신 실패. 주소 끝이 /video 인지 확인"}
         h, w = frame.shape[:2]
         if rotation in (90, 270):
             w, h = h, w

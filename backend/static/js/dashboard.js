@@ -60,7 +60,7 @@
       legend.className = "legend";
       legend.innerHTML = Object.entries(Data.chart.categories)
         .map(([code, name]) => `<span><i style="background:${Config.categoryColor[code]}"></i>${name}</span>`).join("")
-        + '<span><i style="background:#9ca3af55"></i>옅은 색 = 판단 불확실</span><span>막대를 누르면 아래 목록이 그 동작으로 걸러집니다</span>';
+        + '<span><i style="background:#9ca3af55"></i>옅은 색 = 판단 불확실</span><span>막대를 누르면 아래 목록 필터</span>';
       document.getElementById("actionChart").parentElement.after(legend);
     },
     rowBars(id, rows, label, fill, onPick) {        // 가로 막대 한 줄씩. 값은 이름 옆에 적어 축을 읽지 않아도 된다

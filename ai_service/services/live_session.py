@@ -134,7 +134,7 @@ class LiveSession:
         cap.set(cv2.CAP_PROP_OPEN_TIMEOUT_MSEC, self.cfg["live_connect_timeout_seconds"] * 1000)
         cap.set(cv2.CAP_PROP_READ_TIMEOUT_MSEC, 5000)
         if not cap.isOpened():
-            self._fail(f"카메라 '{self.camera}'에 연결하지 못했습니다. 휴대폰 IP Webcam 앱이 켜져 있고 같은 네트워크인지 확인하세요.")
+            self._fail(f"카메라 '{self.camera}' 연결 실패. 휴대폰 IP Webcam 앱과 같은 네트워크인지 확인")
             return
         misses = 0
         try:
@@ -143,7 +143,7 @@ class LiveSession:
                 if not ok:
                     misses += 1
                     if misses > 30:
-                        self._fail(f"카메라 '{self.camera}' 연결이 끊겼습니다.")
+                        self._fail(f"카메라 '{self.camera}' 연결 끊김")
                         return
                     time.sleep(0.05)
                     continue
@@ -208,16 +208,16 @@ class LiveSession:
         try:
             self.pose = YOLO(str(APP_ROOT / cfg["pose_model"]))
         except Exception as exc:
-            self._fail(f"Pose 모델을 불러오지 못했습니다: {type(exc).__name__}")
+            self._fail(f"Pose 모델 불러오기 실패: {type(exc).__name__}")
             return
         last_seq, last_predict, fps_t, fps_n = 0, 0.0, time.monotonic(), 0
         while not self._stop.is_set():
             now = time.monotonic()
             if now - self.last_access > cfg["live_idle_seconds"]:
-                self.stop("화면을 보는 사람이 없어 멈췄습니다.")
+                self.stop("보는 화면이 없어 정지")
                 return
             if now - self.started > cfg["live_max_seconds"]:
-                self.stop(f"최대 {cfg['live_max_seconds'] // 60}분이 지나 멈췄습니다. 다시 시작하세요.")
+                self.stop(f"최대 {cfg['live_max_seconds'] // 60}분이 지나 정지, 다시 시작 필요")
                 return
             with self._cond:
                 self._cond.wait_for(lambda seq=last_seq: self._raw_seq != seq or self._stop.is_set(), timeout=1.0)
@@ -351,7 +351,7 @@ class LiveManager:
                     s.touch()
                     s.set_rotation(rotation)
                     return s
-                raise LiveBusy(f"카메라 '{s.camera}' 실시간 보기가 이미 실행 중입니다. 먼저 멈추세요.")
+                raise LiveBusy(f"카메라 '{s.camera}' 실시간 보기가 이미 실행 중, 먼저 정지 필요")
             s = LiveSession(camera, url, bundle, device, rotation)
             self._sessions[s.id] = s
             return s
@@ -363,7 +363,7 @@ class LiveManager:
         with self._lock:
             s = self._sessions.pop(sid, None)
         if s:
-            s.stop("사용자가 멈췄습니다.")
+            s.stop("사용자가 정지")
         return s is not None
 
     def stop_all(self) -> None:

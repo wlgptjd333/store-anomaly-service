@@ -29,7 +29,7 @@ def predict_video(request: Request, file: UploadFile = File(...), bundle=Depends
     cfg = bundle.config
     ext = Path(file.filename or "").suffix.lower()
     if ext not in cfg["video_extensions"]:
-        raise HTTPException(400, f"지원하지 않는 파일 형식입니다 ({ext or '확장자 없음'}). MP4 영상을 보내 주세요.")
+        raise HTTPException(400, f"지원하지 않는 파일 형식 ({ext or '확장자 없음'}), MP4 권장")
 
     started = time.perf_counter()
     fd, tmp = tempfile.mkstemp(suffix=ext)
@@ -38,7 +38,7 @@ def predict_video(request: Request, file: UploadFile = File(...), bundle=Depends
             shutil.copyfileobj(file.file, out, length=1024 * 1024)
         size_mb = os.path.getsize(tmp) / 1e6
         if size_mb > cfg["max_upload_mb"]:
-            raise HTTPException(413, f"파일이 너무 큽니다 ({size_mb:.0f} MB > {cfg['max_upload_mb']} MB).")
+            raise HTTPException(413, f"파일 용량 초과 ({size_mb:.0f} MB > {cfg['max_upload_mb']} MB)")
         try:
             video = extract_tracks(tmp, bundle.pose_model, cfg, request.app.state.device)
         except VideoReadError as exc:
@@ -48,11 +48,11 @@ def predict_video(request: Request, file: UploadFile = File(...), bundle=Depends
         os.remove(tmp)
 
     if not video.tracks:
-        message = "영상에서 사람을 찾지 못했습니다."
+        message = "영상에서 사람을 찾지 못함"
     elif not predictions:
         # 이유가 여러 가지(너무 짧게 보임 / 관절이 안 보임)라 첫 사람의 실제 사유를 붙인다
         reason = skipped[0]["reason"] if skipped else "관절이 충분히 보이지 않음"
-        message = f"사람은 보였지만 동작을 판단하지 못했습니다: {reason}."
+        message = f"사람은 보였지만 동작 판단 불가: {reason}"
     else:
         message = ""
     return {

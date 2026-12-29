@@ -70,7 +70,7 @@ def live_start(request):
     name = request.data.get("camera_name", "")
     cam = Camera.objects.filter(name=name, enabled=True).first()
     if cam is None:
-        return Response({"camera_name": ["허용된 카메라만 쓸 수 있습니다."]}, status=400)
+        return Response({"camera_name": ["허용된 카메라만 가능"]}, status=400)
     try:
         return Response(services.live_start(cam.name, cam.url, cam.rotation), status=201)
     except services.LiveError as exc:
@@ -108,13 +108,13 @@ def live_save(request, sid):
     auto = str(request.data.get("auto", "")).lower() in {"1", "true", "yes"}
     expected = request.data.get("expected_action", "") or ""
     if expected and expected not in ACTION_NAMES:
-        return Response({"expected_action": ["알 수 없는 동작입니다."]}, status=400)
+        return Response({"expected_action": ["알 수 없는 동작"]}, status=400)
     try:
         state = services.live_state(str(sid))
     except services.LiveError as exc:
         return _error(exc)
     if state.get("state") != "running":
-        return Response({"detail": "실시간 보기가 실행 중일 때만 저장할 수 있습니다."}, status=409)
+        return Response({"detail": "실시간 보기 실행 중에만 저장 가능"}, status=409)
     people = [p for p in state.get("people", []) if p.get("status") == "ok"]
     snapshot = [{k: p.get(k) for k in ("track_id", "action_id", "action_name_ko", "confidence", "uncertain",
                                        "streak_seconds")} for p in people]
@@ -124,14 +124,14 @@ def live_save(request, sid):
             min_conf = max(settings.UNCERTAIN_BELOW,
                            float(request.data.get("min_confidence", settings.LIVE_AUTO_MIN_CONFIDENCE)))
         except (TypeError, ValueError):
-            return Response({"min_confidence": ["숫자로 보내 주세요."]}, status=400)
+            return Response({"min_confidence": ["숫자만 가능"]}, status=400)
         hit = _auto_hit(people, min_conf)
         if hit is None:
-            return Response({"detail": "자동 감지 조건이 아닙니다."}, status=409)
+            return Response({"detail": "자동 감지 조건 아님"}, status=409)
         since = timezone.now() - timedelta(seconds=settings.LIVE_AUTO_COOLDOWN_SECONDS)
         if AnalysisJob.objects.filter(user=request.user, source=AnalysisJob.Source.LIVE_AUTO,
                                       created_at__gte=since).exists():
-            return Response({"detail": f"자동 감지는 {settings.LIVE_AUTO_COOLDOWN_SECONDS:.0f}초에 한 번만 저장합니다."},
+            return Response({"detail": f"자동 감지는 {settings.LIVE_AUTO_COOLDOWN_SECONDS:.0f}초에 한 번만 저장"},
                             status=429)
         title = f"자동 감지 {hit['action_id']} {hit['action_name_ko']} {hit['confidence'] * 100:.0f}%"[:100]
     try:

@@ -8,13 +8,13 @@
 <g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M262 96v62M262 158l-18 34 2 40M262 158l24 32v42M262 100l24 30-6 28M262 100l-36 14-34 2"/></g><circle cx="262" cy="66" r="18" fill="#fff"/>
 <path d="M166 82h34v30h-34z" fill="#f07a5a"/><path d="M150 34h166v196H150z" fill="none" stroke="#ffc42e" stroke-width="5" stroke-dasharray="14 10"/></svg></div>
   <h1>로그인</h1>
-  {% if form.errors %}<p class="error">아이디 또는 비밀번호가 맞지 않습니다.</p>{% endif %}
+  {% if form.errors %}<p class="error">아이디 또는 비밀번호 불일치</p>{% endif %}
   <form method="post">{% csrf_token %}
     <label>아이디 <input type="text" name="username" autofocus required></label>
     <label>비밀번호 <input type="password" name="password" required></label>
     <input type="hidden" name="next" value="{{ next }}">
     <button class="primary" type="submit">로그인</button>
   </form>
-  <p class="muted">계정이 없나요? <a href="{% url 'signup' %}">회원가입</a></p>
+  <p class="muted">계정이 없다면 <a href="{% url 'signup' %}">회원가입</a></p>
 </section>
 {% endblock %}

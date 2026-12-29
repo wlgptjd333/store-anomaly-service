@@ -6,7 +6,7 @@
   <div class="dash-head page-head">
     <div>
     <h1>관리자 대시보드</h1>
-    <p class="small">기간은 숫자·차트·목록 모두에 적용됩니다.
+    <p class="small">기간은 숫자·차트·목록에 모두 적용
       <br>AI 서버 <span class="badge {% if ai_health.status == 'ok' %}ok{% else %}bad{% endif %}">{{ ai_health.status }}</span></p>
     </div>
     <div class="actions">
@@ -60,8 +60,8 @@
           <td><a href="?period={{ period }}&action={{ c.predicted }}&match=bad">목록</a></td></tr>{% endfor %}
       </tbody>
     </table>
-    {% else %}<p class="muted">'수행한 동작'을 고른 기록 중 예측이 달랐던 것이 없습니다.</p>{% endif %}
-    <p class="muted small">사용자가 고른 값과 비교한 참고용입니다 (검증된 정답 아님, 자동 감지 기록 제외).</p>
+    {% else %}<p class="muted">'수행한 동작'과 예측이 달랐던 기록 없음</p>{% endif %}
+    <p class="muted small">사용자가 고른 값과 비교한 참고용 (검증된 정답 아님, 자동 감지 기록 제외)</p>
   </section>
 </div>
 
@@ -102,7 +102,7 @@
         <td class="nowrap">{% if j.processing_seconds %}{{ j.processing_seconds|floatformat:1 }}초{% else %}-{% endif %}</td>
         <td class="nowrap">{{ j.created_at|date:"m-d H:i" }}</td>
         <td><a class="small" href="{% url 'admin:analyses_analysisjob_change' j.pk %}">Admin</a></td></tr>
-    {% empty %}<tr><td colspan="10" class="muted">조건에 맞는 작업이 없습니다.</td></tr>{% endfor %}
+    {% empty %}<tr><td colspan="10" class="muted">조건에 맞는 작업 없음</td></tr>{% endfor %}
     </tbody>
   </table>
   </div>

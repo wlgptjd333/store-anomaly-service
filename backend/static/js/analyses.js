@@ -35,7 +35,7 @@
     },
     errorText(err) {
       const data = err?.response?.data;
-      if (!data) return "서버에 연결하지 못했습니다.";
+      if (!data) return "서버 연결 실패";
       if (typeof data === "string") return data.slice(0, 200);
       if (data.detail || data.message) return data.detail || data.message;
       return Object.values(data).flat().join(" ");
@@ -110,7 +110,7 @@
     resultTable(job) {
       if (job.status === "FAILURE") return `<p class="error">실패 사유: ${Util.esc(job.error_message)}</p>`;
       if (job.status !== "SUCCESS") return "";
-      if (!job.predictions.length) return `<p class="warn-text">${Util.esc(job.result_message || "예측 결과가 없습니다.")}</p>`;
+      if (!job.predictions.length) return `<p class="warn-text">${Util.esc(job.result_message || "예측 결과 없음")}</p>`;
       const rows = job.predictions.map((p) => {
         const match = job.expected_action
           ? (job.expected_action === p.action_id ? '<span class="badge ok">일치</span>' : '<span class="badge bad">불일치</span>')
@@ -128,7 +128,7 @@
       return `<div class="table-wrap"><table class="table">
         <thead><tr><th>Track</th><th>예측 동작</th><th>Confidence</th><th>수행한 동작과</th><th>상위 3개</th><th>입력 품질</th></tr></thead>
         <tbody>${rows}</tbody></table></div>
-        <p class="muted small">막대의 세로선이 기준 ${Util.pct(Config.uncertainBelow)}입니다. 그보다 낮으면 '판단 불확실'로 표시합니다. 17개 동작 중 하나를 고르는 모델이라, 학습하지 않은 동작에도 가장 가까운 동작을 답합니다.</p>`;
+        <p class="muted small">세로선은 기준 ${Util.pct(Config.uncertainBelow)}, 그보다 낮으면 '판단 불확실'. 학습하지 않은 동작에도 17개 중 가장 가까운 동작을 표시</p>`;
     },
     steps(status) {
       const order = ["PENDING", "STARTED", "DONE"];
@@ -142,10 +142,10 @@
       Util.$("#current").hidden = false;
       Util.$("#current-id").innerHTML = `#${job.id} ${View.badge(job)}`;
       View.steps(job.status);
-      let msg = { PENDING: "작업을 대기열에 넣었습니다. 앞 작업이 끝나면 시작합니다.", STARTED: "AI 서버가 영상을 분석하고 있습니다…" }[job.status];
+      let msg = { PENDING: "대기 중, 앞 작업이 끝나면 시작", STARTED: "AI 분석 중…" }[job.status];
       const recording = job.is_recording;            // 서버가 판단 (models.AnalysisJob.is_recording)
       if (job.status === "STARTED" && job.result_message) msg = job.result_message;
-      if (recording) msg = `지금 녹화 중 — 카메라 앞에서 동작하세요 (${Config.live.capture_seconds}초)`;
+      if (recording) msg = `지금 녹화 중 — 카메라 앞에서 동작 (${Config.live.capture_seconds}초)`;
       Util.$("#current-message").className = recording ? "recording" : "muted";
       Util.$("#current-message").textContent = msg ?? (job.processing_seconds ? `AI 처리 ${Util.sec(job.processing_seconds)} · 영상 ${Util.sec(job.video_seconds)}` : "");
       if (!job.predictions) { Util.$("#current-result").innerHTML = ""; return; }
@@ -167,7 +167,7 @@
           <td class="nowrap">${Player.playable(j) ? `<a href="/analyses/${j.id}/#video">보기</a>` : "-"}</td>
           <td class="nowrap">${Util.sec(j.processing_seconds)}</td>
           <td class="nowrap">${Util.time(j.created_at)}</td></tr>`).join("")
-        : '<tr><td colspan="8" class="muted">아직 분석 기록이 없습니다.</td></tr>';
+        : '<tr><td colspan="8" class="muted">분석 기록 없음</td></tr>';
     },
     detail(job) {
       Util.$("#detail-status").outerHTML = `<span id="detail-status">${View.badge(job)}</span>`;
@@ -178,7 +178,7 @@
         ...(job.live_snapshot && job.live_snapshot.length ? [["저장 당시 실시간 예측",
           job.live_snapshot.map((p) => `#${p.track_id} ${View.actionText(p)}`
             + (p.streak_seconds ? ` (${Util.sec(p.streak_seconds)} 이어짐)` : "")).join("<br>")
-          + '<br><span class="muted small">아래 결과는 저장한 영상을 업로드와 같은 방법으로 다시 분석한 값입니다 (Track 번호는 다시 매김).</span>']] : []),
+          + '<br><span class="muted small">저장한 영상을 다시 분석한 결과 (Track 번호는 다시 매김)</span>']] : []),
         ["영상", job.video_name ? `${Util.esc(job.video_name)} (${Util.mb(job.video_size)})`
           + (job.video_url && !Player.playable(job) ? ` · <a href="${job.download_url}">원본 내려받기</a>` : "") : "-"],
         ["수행한 동작(사용자 선택)", job.expected_action ? Util.esc(job.expected_action_display) : "-"],
@@ -214,7 +214,7 @@
       const kind = job.playback_ready ? "브라우저 재생용 사본 (H.264 · 최대 720p · 소리 없음)" : "원본 영상";
       Util.$("#video-note").innerHTML = `${kind} · <a href="${job.download_url}">원본 내려받기</a>`;
       v.onerror = () => {
-        Util.$("#video-note").innerHTML = `<span class="warn-text">이 브라우저에서 재생할 수 없는 형식입니다${job.playback_ready ? "" : " (재생용 사본을 만드는 중이거나 실패)"}.</span>`
+        Util.$("#video-note").innerHTML = `<span class="warn-text">이 브라우저에서 재생할 수 없는 형식${job.playback_ready ? "" : " (재생용 사본을 만드는 중이거나 실패)"}</span>`
           + ` <a href="${job.download_url}">원본 내려받기</a>`;
       };
       Player.windows(job);
@@ -246,7 +246,7 @@
           <div class="tl-axis">${ticks}</div><div class="tl-head-line"></div></div></div>
         <div class="tl-key">${used.map((c) => `<span><i data-cat="${c}"></i>${Util.esc(Config.categoryNames[c] ?? c)}</span>`).join("")}
           <span><i class="low"></i>판단 불확실</span><span>칸을 누르면 그 시점으로 이동</span></div>
-        <p class="muted small">최종 예측은 이 구간들의 평균입니다.</p>`;
+        <p class="muted small">최종 예측은 이 구간들의 평균</p>`;
       Player.highlight();
     },
     seek(e) {
@@ -294,7 +294,7 @@
       Preview.url = URL.createObjectURL(file);
       Util.$("#upload-preview").hidden = false;
       info.textContent = `${file.name} · ${Util.mb(file.size)} · 길이 확인 중…`;
-      warn.textContent = file.size > maxMb * 1024 * 1024 ? `${maxMb} MB 를 넘어 올릴 수 없습니다. 짧게 자르거나 해상도를 낮추세요.` : "";
+      warn.textContent = file.size > maxMb * 1024 * 1024 ? `${maxMb} MB 초과, 짧게 자르거나 해상도를 낮춰 다시 선택` : "";
       v.onloadedmetadata = () => {
         const d = v.duration;
         const c = Config.preview;
@@ -302,13 +302,13 @@
           + ` · 예상 분석 시간 약 ${Math.max(5, Math.round(d * c.cpuFactor))}초 (CPU)`;
         const notes = [];
         if (warn.textContent) notes.push(warn.textContent);
-        if (d > c.longSeconds) notes.push(`${c.longSeconds}초보다 길면 여러 동작이 섞여 사람별 평균이 흐려질 수 있습니다. 동작 하나가 담긴 구간을 추천합니다.`);
-        if (d < c.shortSeconds) notes.push("너무 짧아 사람을 충분히 추적하지 못할 수 있습니다 (8초 안팎 추천).");
-        if (v.videoHeight > v.videoWidth) notes.push("세로 영상입니다. 사람이 똑바로 서 보이면 괜찮습니다.");
+        if (d > c.longSeconds) notes.push(`${c.longSeconds}초보다 길면 여러 동작이 섞일 수 있음, 동작 하나가 담긴 구간 추천.`);
+        if (d < c.shortSeconds) notes.push("너무 짧으면 추적이 부족할 수 있음 (8초 안팎 추천).");
+        if (v.videoHeight > v.videoWidth) notes.push("세로 영상, 사람이 똑바로 서 보이면 정상.");
         warn.textContent = notes.join(" ");
       };
       v.onerror = () => {
-        info.textContent = `${file.name} · ${Util.mb(file.size)} — 이 브라우저에서는 미리보기를 재생할 수 없는 형식입니다 (분석은 서버에서 가능).`;
+        info.textContent = `${file.name} · ${Util.mb(file.size)} — 미리보기를 재생할 수 없는 형식 (분석은 가능)`;
       };
       v.src = Preview.url;
     },
@@ -343,7 +343,7 @@
       fd.append("input_type", state.input);
       if (state.input === "UPLOAD") {
         const file = form.video.files[0];
-        if (!file) { Util.flash("#form-error", "영상 파일을 선택하세요."); return; }
+        if (!file) { Util.flash("#form-error", "영상 파일 선택 필요"); return; }
         fd.append("video", file);
       } else if (form.camera_name) {
         fd.append("camera_name", form.camera_name.value);
@@ -383,14 +383,14 @@
       const f = e.currentTarget;
       try {
         await Data.update(id, { title: f.title.value, memo: f.memo.value });
-        Util.flash("#edit-message", "저장했습니다.", "ok");
+        Util.flash("#edit-message", "저장 완료", "ok");
       } catch (ex) {
         Util.flash("#edit-message", Util.errorText(ex));
       }
     },
     async remove() {
       const id = Util.$("#detail").dataset.jobId;
-      if (!confirm(`분석 #${id} 기록과 사람별 결과, 영상 파일을 삭제할까요? 되돌릴 수 없습니다.`)) return;
+      if (!confirm(`분석 #${id} 기록과 사람별 결과, 영상 파일 삭제. 되돌릴 수 없음`)) return;
       try {
         await Data.remove(id);
         location.href = "/";
@@ -414,7 +414,7 @@
     people(snap) {
       const body = Util.$("#live-people tbody");
       if (!snap.people.length) {
-        body.innerHTML = `<tr><td colspan="3" class="muted">${snap.state === "running" ? "화면에 사람이 없습니다." : "카메라에 연결하는 중…"}</td></tr>`;
+        body.innerHTML = `<tr><td colspan="3" class="muted">${snap.state === "running" ? "화면에 사람 없음" : "카메라에 연결하는 중…"}</td></tr>`;
         return;
       }
       body.innerHTML = snap.people.map((p) => {
@@ -431,7 +431,7 @@
     },
     async start() {
       const select = Util.$("#camera-select");
-      if (!select || !select.value) { Live.message("카메라를 먼저 고르세요."); return; }
+      if (!select || !select.value) { Live.message("카메라 먼저 선택"); return; }
       const btn = Util.$("#live-btn");
       btn.disabled = true;
       Live.message("");
@@ -454,7 +454,7 @@
       try {
         Live.render(await Data.liveState(Live.sid));
       } catch (ex) {
-        Live.end(ex?.response?.status === 404 ? "실시간 세션이 끝났습니다. 다시 시작하세요." : Util.errorText(ex));
+        Live.end(ex?.response?.status === 404 ? "실시간 보기 종료, 다시 시작 필요" : Util.errorText(ex));
       }
     },
     render(snap) {
@@ -481,7 +481,7 @@
           expected_action: form.expected_action.value, title: auto ? "" : form.title.value,
         });
         if (auto) Live.lastAuto = Date.now();
-        Util.flash("#live-save-message", `${auto ? "자동 감지로" : ""} 저장했습니다 → 분석 #${created.id}${created.title ? ` (${created.title})` : ""}`, "ok");
+        Util.flash("#live-save-message", `${auto ? "자동 감지 " : ""}저장 완료 → 분석 #${created.id}${created.title ? ` (${created.title})` : ""}`, "ok");
         Handlers.track(created);
       } catch (ex) {
         const code = ex?.response?.status;
@@ -545,7 +545,7 @@
           <td><input type="checkbox" class="cam-enabled" ${c.enabled ? "checked" : ""}></td>
           <td class="nowrap"><button type="button" class="secondary small-btn" data-act="save">저장 + 연결 확인</button>
             <button type="button" class="danger small-btn" data-act="delete">삭제</button></td></tr>`).join("")
-        : '<tr><td colspan="5" class="muted">등록된 카메라가 없습니다.</td></tr>';
+        : '<tr><td colspan="5" class="muted">등록된 카메라 없음</td></tr>';
     },
     async onClick(e) {
       const btn = e.target.closest("button[data-act]");
@@ -556,15 +556,15 @@
       btn.disabled = true;
       try {
         if (btn.dataset.act === "delete") {
-          if (!confirm(`카메라 '${name}'를 지울까요? 지난 분석 기록의 카메라 이름은 그대로 남습니다.`)) return;
+          if (!confirm(`카메라 '${name}' 삭제. 지난 분석 기록의 카메라 이름은 유지`)) return;
           await Data.deleteCamera(id);
-          Cameras.message(`'${name}'를 지웠습니다.`);
+          Cameras.message(`'${name}' 삭제 완료`);
         } else {
           const saved = await Data.saveCamera(id, { url: row.querySelector(".cam-url").value,
                                                     rotation: Number(row.querySelector(".cam-rotation").value),
                                                     enabled: row.querySelector(".cam-enabled").checked });
-          Cameras.message(`저장했습니다: ${saved.url} · 회전 ${saved.rotation}° — 연결 확인 중…`);
-          if (Live.sid) Live.message("카메라 설정이 바뀌었습니다. 실시간 보기를 멈췄다가 다시 시작하면 적용됩니다.", false);
+          Cameras.message(`저장 완료: ${saved.url} · 회전 ${saved.rotation}° — 연결 확인 중…`);
+          if (Live.sid) Live.message("카메라 설정 변경, 실시간 보기를 다시 시작하면 적용", false);
           await Cameras.check(id, name);
         }
         await Cameras.refresh();

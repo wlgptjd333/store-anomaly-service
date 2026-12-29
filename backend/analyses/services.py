@@ -28,11 +28,11 @@ def predict_video(path: str) -> dict:
             resp = requests.post(url, files={"file": (Path(path).name, f, "video/mp4")},
                                  timeout=settings.FASTAPI_TIMEOUT_SECONDS)
     except FileNotFoundError as exc:
-        raise InferenceError("분석할 영상 파일을 찾지 못했습니다.") from exc
+        raise InferenceError("분석할 영상 파일 없음") from exc
     except requests.Timeout as exc:
-        raise InferenceError(f"AI 서버 응답 시간이 {settings.FASTAPI_TIMEOUT_SECONDS}초를 넘었습니다.") from exc
+        raise InferenceError(f"AI 서버 응답 시간이 {settings.FASTAPI_TIMEOUT_SECONDS}초 초과") from exc
     except requests.ConnectionError as exc:
-        raise InferenceError("AI 서버에 연결하지 못했습니다. 잠시 후 다시 시도하세요.") from exc
+        raise InferenceError("AI 서버 연결 실패, 잠시 후 다시 시도") from exc
     if resp.status_code != 200:
         raise InferenceError(f"AI 서버 오류 ({resp.status_code}): {_detail(resp)}")
     return resp.json()
@@ -49,7 +49,7 @@ def _live(method: str, path: str, **kw):
     try:
         resp = requests.request(method, url, timeout=kw.pop("timeout", 10), **kw)
     except requests.RequestException as exc:
-        raise LiveError("AI 서버에 연결하지 못했습니다. 잠시 후 다시 시도하세요.") from exc
+        raise LiveError("AI 서버 연결 실패, 잠시 후 다시 시도") from exc
     if resp.status_code >= 400 and not kw.get("stream"):
         raise LiveError(_detail(resp), resp.status_code if resp.status_code in (404, 409, 503) else 502)
     return resp
@@ -77,7 +77,7 @@ def live_stream(sid: str):
     resp = _live("GET", f"/{sid}/stream", stream=True, timeout=(5, 30))
     if resp.status_code != 200:
         resp.close()
-        raise LiveError("실시간 세션이 없습니다. 다시 시작하세요.", 404)
+        raise LiveError("실시간 세션 없음, 다시 시작 필요", 404)
     return resp
 
 

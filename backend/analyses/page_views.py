@@ -62,10 +62,10 @@ def video(request, pk):
     use_original = request.GET.get("original") == "1" or not job.playback
     field = job.video if use_original else job.playback
     if not field:
-        raise Http404("영상이 없습니다.")
+        raise Http404("영상 없음")
     path = Path(field.path)
     if not path.exists():
-        raise Http404("영상 파일이 없습니다.")
+        raise Http404("영상 파일 없음")
     name = Path(job.video.name).name if use_original else f"job{job.pk}_playback.mp4"
     return ranged_file_response(request, path, name, as_attachment=request.GET.get("download") == "1")
 

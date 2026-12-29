@@ -28,7 +28,7 @@ def enqueue(job: AnalysisJob, task_id: str) -> None:
         log.exception("enqueue failed for job %s", job.pk)
         AnalysisJob.objects.filter(pk=job.pk).update(
             status=AnalysisJob.Status.FAILURE, finished_at=timezone.now(),
-            error_message=f"작업 대기열(Redis)에 등록하지 못했습니다: {type(exc).__name__}")
+            error_message=f"작업 대기열(Redis) 등록 실패: {type(exc).__name__}")
 
 
 def submit(save: Callable[[str], AnalysisJob]) -> AnalysisJob:

@@ -180,7 +180,7 @@ stateDiagram-v2
 |---|---|
 | `대기`에서 안 넘어감 | `docker compose ps` (celery 가 떠 있나), `docker compose logs celery --tail 50` |
 | `실패: AI 서버 오류 (400)` | 영상이 정상인지 (손상·지원 안 하는 코덱). `docker compose logs fastapi` |
-| `실패: 카메라 …에 연결하지 못했습니다` | 휴대폰 IP Webcam 앱이 켜져 있나, 카메라 주소 관리의 주소·연결 확인 |
+| `실패: 카메라 … 연결 실패` | 휴대폰 IP Webcam 앱이 켜져 있나, 카메라 주소 관리의 주소·연결 확인 |
 | 예측이 이상함 (눕기로 나옴 등) | 결과 화면 영상을 직접 재생해 봄 → 영상이 돌아가 있으면 카메라 '화면 회전', 동작이 녹화 전에 끝났으면 '이 장면 저장' 사용 |
 | 영상 칸이 검거나 "재생할 수 없는 형식" | `docker compose logs celery \| grep 재생용`, 옛 기록이면 `docker compose exec celery python manage.py make_playback` |
 | 결과가 학습 때와 다름 | 모델 파일이 `training/artifacts/service` 와 같은지 (`update_model.sh`), Pose 모델 이름이 `training_info.json` 과 `project.json` 에서 같은지 |

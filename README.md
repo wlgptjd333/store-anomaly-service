@@ -1,7 +1,7 @@
 # 무인 상점 이상행동 인식
 
-카메라 영상에서 **사람마다 17가지 이상행동 중 무엇에 가까운지** 예측하고 기록과 통계로 남기는 웹 서비스입니다.
-모델 학습([`training/`](training/))부터 웹 서비스, GPU 추론 서버까지 이 저장소 하나에 있습니다.
+카메라 영상에서 **사람마다 17가지 이상행동 중 무엇에 가까운지** 예측하고 기록과 통계로 남기는 웹 서비스.
+모델 학습([`training/`](training/))부터 웹 서비스, GPU 추론 서버까지 저장소 하나에.
 
 | 90.2% | 88.2% | 약 4.3초 | 약 25 fps |
 |:---:|:---:|:---:|:---:|
@@ -9,7 +9,7 @@
 
 [![check](https://github.com/wlgptjd333/store-anomaly-service/actions/workflows/ci.yml/badge.svg)](https://github.com/wlgptjd333/store-anomaly-service/actions/workflows/ci.yml)
 
-<sub>개인 프로젝트 · 진행 중. 학습 영상은 5명의 동작을 촬영한 255개입니다.</sub>
+<sub>개인 프로젝트 · 진행 중. 학습 영상은 5명의 동작을 촬영한 255개.</sub>
 
 ![동작 17개 — 2D Pose 뼈대](training/docs/images/actions_skeleton.png)
 
@@ -41,10 +41,10 @@ flowchart LR
 
 ## 1. 주요 기능
 
-- 로그인한 사용자가 **영상 업로드** 또는 **IP Webcam**(휴대폰 카메라, 8초 수집)으로 분석을 요청합니다.
-- 서버가 사람마다 관절을 추적해 **17개 동작 중 가장 가까운 것과 Confidence** 를 저장합니다. 30% 미만은 `판단 불확실`로 표시합니다.
-- 분석은 Celery 가 뒤에서 처리합니다. 요청하자마자 작업 번호를 받고, 화면이 대기 → 처리 중 → 완료/실패를 따라갑니다.
-- 관리자는 Django Admin 과 `/dashboard/`(Chart.js)에서 전체 기록·통계를 봅니다.
+- 로그인한 사용자가 **영상 업로드** 또는 **IP Webcam**(휴대폰 카메라, 8초 수집)으로 분석을 요청한다.
+- 서버가 사람마다 관절을 추적해 **17개 동작 중 가장 가까운 것과 Confidence** 를 저장한다. 30% 미만은 `판단 불확실`로 표시한다.
+- 분석은 Celery 가 뒤에서 처리한다. 요청하자마자 작업 번호를 받고, 화면이 대기 → 처리 중 → 완료/실패를 따라간다.
+- 관리자는 Django Admin 과 `/dashboard/`(Chart.js)에서 전체 기록·통계를 본다.
 - 추가 기능: 결과 영상 재생(구간별 예측으로 이동) · **실시간 보기**(카메라 화면에 Skeleton + 예측) · 장면 저장·자동 감지 기록 · 웹에서 카메라 주소 관리 → [docs/FEATURES.md](docs/FEATURES.md)
 
 ![정상 분석 결과](docs/images/screen_result_success.png)
@@ -59,7 +59,7 @@ flowchart LR
 
 ## 2. 실행 방법
 
-필요한 것: Docker Desktop (Compose v2). NVIDIA GPU 가 있으면 AI 서버가 GPU 로 돕니다 (없어도 동작, 느림).
+필요한 것: Docker Desktop (Compose v2). NVIDIA GPU 가 있으면 AI 서버가 GPU 로 돈다 (없어도 동작, 느림).
 
 ```bash
 git clone https://github.com/wlgptjd333/store-anomaly-service.git
@@ -79,8 +79,8 @@ docker compose exec django python manage.py createsuperuser
 | Django Admin | http://localhost:8000/admin/ |
 | FastAPI 문서 (이 컴퓨터에서만) | http://localhost:8001/docs |
 
-모델 파일은 `ai_service/models/` 에 들어 있습니다 (Pose 가중치 `yolo11m-pose.pt` 만 Docker 빌드 때 자동으로 받음).
-로컬 확인 `bash scripts/check.sh` (린트·Django check·migration·단위 테스트 44개) — push 마다 GitHub CI 도 같은 확인을 돌립니다.
+모델 파일은 `ai_service/models/` 에 들어 있다 (Pose 가중치 `yolo11m-pose.pt` 만 Docker 빌드 때 자동으로 받음).
+로컬 확인 `bash scripts/check.sh` (린트·Django check·migration·단위 테스트 44개) — push 마다 GitHub CI 도 같은 확인을 돌린다.
 
 ## 3. 전체 아키텍처
 
@@ -105,9 +105,9 @@ flowchart TB
     CAM -. "실시간 보기 (Skeleton 화면은 django 를 거쳐 브라우저로)" .-> F
 ```
 
-- PostgreSQL 은 **Django ORM 으로만** 씁니다. FastAPI 는 DB 를 모르고 영상을 받아 JSON 만 돌려줍니다.
-- 공개 포트는 django `8000` 하나. fastapi `8001` 은 `127.0.0.1` 에만 열고, 브라우저는 로그인 확인을 거치는 Django 를 통해 실시간 화면을 받습니다.
-- Django 와 Celery 는 같은 이미지(`backend/Dockerfile`)이고 명령만 다릅니다. 영상 파일은 DB 가 아니라 `media` 볼륨에 두고 둘이 함께 씁니다.
+- PostgreSQL 은 **Django ORM 으로만** 쓴다. FastAPI 는 DB 를 모르고 영상을 받아 JSON 만 돌려준다.
+- 공개 포트는 django `8000` 하나. fastapi `8001` 은 `127.0.0.1` 에만 열고, 브라우저는 로그인 확인을 거치는 Django 를 통해 실시간 화면을 받는다.
+- Django 와 Celery 는 같은 이미지(`backend/Dockerfile`)이고 명령만 다른다. 영상 파일은 DB 가 아니라 `media` 볼륨에 두고 둘이 함께 쓴다.
 
 ## 4. DB 설계 (ERD)
 
@@ -158,7 +158,7 @@ erDiagram
 | `PersonPrediction` | 그 영상 속 사람 1명의 예측. 두 사람이면 작업 1건에 2행 |
 | `Camera` | 허용한 IP Webcam. 작업에는 이름만 남겨 카메라를 지워도 지난 기록이 남음 |
 
-모델은 모두 `backend/analyses/models.py`. 영상 파일은 DB 밖(Media)에 두고 경로만 저장합니다. 일반 사용자는 제목·메모만 고칠 수 있습니다.
+모델은 모두 `backend/analyses/models.py`. 영상 파일은 DB 밖(Media)에 두고 경로만 저장한다. 일반 사용자는 제목·메모만 고칠 수 있다.
 
 ## 5. AI 분석 버튼 구현 흐름
 
@@ -203,7 +203,7 @@ sequenceDiagram
 
 ## 6. 사용한 모델과 입력 형식
 
-분류 모델은 영상을 그대로 받지 못합니다. 숫자 2,646개를 받는 분류기라서, 영상에서 사람과 관절을 찾고 **학습 때와 같은 계산**으로 숫자를 만드는 단계가 앞에 있습니다.
+분류 모델은 영상을 그대로 받지 못한다. 숫자 2,646개를 받는 분류기라서, 영상에서 사람과 관절을 찾고 **학습 때와 같은 계산**으로 숫자를 만드는 단계가 앞에 있다.
 
 ```mermaid
 flowchart LR
@@ -226,7 +226,7 @@ flowchart LR
 | 응답 | `POST /predict/video` → `predictions: [{track_id, action_id, confidence, uncertain, top3, windows}]` |
 | 속도 (RTX 3060) | 8초 영상 분석 약 4.3초 (Pose 가 4.1초), 실시간 보기 약 25fps. CPU 만 있으면 같은 이미지가 CPU 로 돌고 몇 배 느림 |
 
-**정확도** — 고르는 기준은 사람 단위 4-fold(S01~S04), 다른 날 찍은 Test S05 는 고른 뒤 확인만 합니다.
+**정확도** — 고르는 기준은 사람 단위 4-fold(S01~S04), 다른 날 찍은 Test S05 는 고른 뒤 확인만 한다.
 
 | 서비스 모델 | 4-fold 원래 영상 | 4-fold 현장처럼 바꾼 영상 | Test S05 |
 |---|---|---|---|
@@ -236,15 +236,15 @@ flowchart LR
 
 ![현장처럼 바꾼 영상에서의 정확도](training/docs/images/field_robust.png)
 
-학습 영상은 "서 있기 → 동작 한 번 → 서 있기"인데, 현장 영상은 바로 시작하거나 반복하거나 오래 서 있습니다.
-평가 영상을 그렇게 바꿔 보니 예전 모델은 67~82% 로 떨어졌고, 학습에도 같은 변형을 무작위로 넣어 해결했습니다 → [결정 21번](training/docs/DESIGN_DECISIONS.md#21-pose-11m--현장식-증강--잘리고-반복된-현장-영상에-맞게-2026-11-25).
+학습 영상은 "서 있기 → 동작 한 번 → 서 있기"인데, 현장 영상은 바로 시작하거나 반복하거나 오래 서 있다.
+평가 영상을 그렇게 바꿔 보니 예전 모델은 67~82% 로 떨어졌고, 학습에도 같은 변형을 무작위로 넣어 해결했다 → [결정 21번](training/docs/DESIGN_DECISIONS.md#21-pose-11m--현장식-증강--잘리고-반복된-현장-영상에-맞게-2026-11-25).
 11/26 에는 팀원 모델의 장점(카메라 각도 증강·움직임 요약 86개)을 하나씩 넣어 비교했고, 처음 보는 현장 영상 15개가 14 → 15개 맞음 → [결정 22번](training/docs/DESIGN_DECISIONS.md).
 
 ## 7. 실행 결과와 검증
 
-**정상 분석** — 위 1번 화면. 본인(S04) `A010 뒤로 눕기` 영상 14.6초 → A010, 구간 3개를 누르면 그 장면으로 이동합니다.
+**정상 분석** — 위 1번 화면. 본인(S04) `A010 뒤로 눕기` 영상 14.6초 → A010, 구간 3개를 누르면 그 장면으로 이동한다.
 
-**오류·실패** — 이름만 `.mp4` 인 손상 파일 → AI 서버 400, 작업은 `실패`와 사유로 저장됩니다.
+**오류·실패** — 이름만 `.mp4` 인 손상 파일 → AI 서버 400, 작업은 `실패`와 사유로 저장된다.
 
 ![실패 결과](docs/images/screen_result_failure.png)
 
@@ -295,6 +295,6 @@ store-anomaly-service/
 
 ## 한계
 
-- 학습 데이터가 5명·한 장소입니다. 다른 사람·장소·카메라 높이에서는 떨어질 수 있어, 현장 영상은 **평가 먼저 → 그다음 학습**에 더합니다.
-- 17개 중 하나를 꼭 고르는 구조라 "정상 행동"은 따로 판정하지 못합니다 (`판단 불확실` 30% 로 보완).
-- GPU 가 없으면 Pose 11m 이 CPU 로 돌아 분석이 몇 배 느리고 실시간 보기는 몇 fps 에 그칩니다.
+- 학습 데이터가 5명·한 장소다. 다른 사람·장소·카메라 높이에서는 떨어질 수 있어, 현장 영상은 **평가 먼저 → 그다음 학습**에 더한다.
+- 17개 중 하나를 꼭 고르는 구조라 "정상 행동"은 따로 판정하지 못한다 (`판단 불확실` 30% 로 보완).
+- GPU 가 없으면 Pose 11m 이 CPU 로 돌아 분석이 몇 배 느리고 실시간 보기는 몇 fps 에 그친다.

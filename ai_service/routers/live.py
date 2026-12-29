@@ -32,7 +32,7 @@ def _session(request: Request, sid: str):
     """세션 찾기 + '아직 보고 있음' 표시 (일정 시간 아무도 안 보면 live_session 이 스스로 멈춤)"""
     s = request.app.state.live.get(sid)
     if s is None:
-        raise HTTPException(404, "실시간 세션이 없습니다. 다시 시작하세요.")
+        raise HTTPException(404, "실시간 세션 없음, 다시 시작 필요")
     s.touch()
     return s
 
@@ -65,7 +65,7 @@ def clip(request: Request, sid: str, seconds: float = Query(8.0, ge=2.0, le=10.0
     s = _session(request, sid)
     data, span, n = s.clip_mp4(seconds)
     if not data:
-        raise HTTPException(409, f"아직 영상이 충분히 쌓이지 않았습니다 ({span:.1f}초). 잠시 후 다시 누르세요.")
+        raise HTTPException(409, f"아직 영상이 짧음 ({span:.1f}초), 잠시 후 다시 시도")
     return Response(data, media_type="video/mp4",
                     headers={"X-Clip-Seconds": f"{span:.2f}", "X-Clip-Frames": str(n), "Cache-Control": "no-store"})
 
@@ -73,5 +73,5 @@ def clip(request: Request, sid: str, seconds: float = Query(8.0, ge=2.0, le=10.0
 @router.delete("/{sid}")
 def stop(request: Request, sid: str):
     if not request.app.state.live.stop(sid):
-        raise HTTPException(404, "실시간 세션이 없습니다.")
+        raise HTTPException(404, "실시간 세션 없음")
     return {"ok": True}
