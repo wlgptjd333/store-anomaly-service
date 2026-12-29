@@ -10,9 +10,9 @@
   const color = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
   const Config = {
     categoryColor: {                              // 분류 코드(actions.CATEGORY_KO 의 키) → 색. 이름은 서버가 보냄
-      property_damage: "#c2410c", violence: "#b91c1c", loitering: "#2563eb", theft_suspect: "#7c3aed", emergency: "#0f766e",
+      property_damage: "#b8791a", violence: "#c2403a", loitering: "#5b7f95", theft_suspect: "#7a5ea8", emergency: "#1f7f6d",
     },
-    statusColor: { SUCCESS: "#15803d", FAILURE: "#b91c1c", STARTED: "#d97706", PENDING: "#64748b" },
+    statusColor: { SUCCESS: "#3f8f5f", FAILURE: "#c2403a", STARTED: "#b8791a", PENDING: "#8a939a" },
     refreshSeconds: 30,
     refreshKey: "dashboard-auto-refresh",          // 보는 사람 브라우저에만 저장하는 편의 설정
   };
@@ -29,6 +29,8 @@
       Chart.defaults.color = color("--muted", "#555");
       Chart.defaults.borderColor = color("--line", "#ddd");
       Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+      Chart.defaults.font.size = 13;
+      Chart.defaults.elements.bar.borderRadius = 0;
     },
     actionChart() {
       const rows = Data.chart.actions;
@@ -60,39 +62,26 @@
         + '<span><i style="background:#9ca3af55"></i>옅은 색 = 판단 불확실</span><span>막대를 누르면 아래 목록이 그 동작으로 걸러집니다</span>';
       document.getElementById("actionChart").parentElement.after(legend);
     },
-    statusChart() {
-      const rows = Data.chart.statuses;
-      draw("statusChart", {
-        type: "doughnut",
-        data: {
-          labels: rows.map((r) => `${r.label} (${r.status})`),
-          datasets: [{ data: rows.map((r) => r.count), backgroundColor: rows.map((r) => Config.statusColor[r.status]) }],
-        },
+    rowBars(id, rows, label, fill, onPick) {        // 가로 막대 한 줄씩. 값은 이름 옆에 적어 축을 읽지 않아도 된다
+      draw(id, {
+        type: "bar",
+        data: { labels: rows.map(label), datasets: [{ label: "작업 수", data: rows.map((r) => r.count), backgroundColor: fill, maxBarThickness: 18 }] },
         options: {
-          maintainAspectRatio: false, plugins: { legend: { position: "right" } },
-          onClick: (_, els) => { if (els.length) View.goFilter({ status: rows[els[0].index].status }); },
+          indexAxis: "y", maintainAspectRatio: false, plugins: { legend: { display: false } },
+          scales: { x: countAxis(), y: { grid: { display: false } } },
+          onClick: (_, els) => { if (els.length) onPick(rows[els[0].index]); },
         },
       });
     },
+    statusChart() {
+      const rows = Data.chart.statuses;
+      View.rowBars("statusChart", rows, (r) => `${r.label}  ${r.count}건`, rows.map((r) => Config.statusColor[r.status]),
+        (r) => View.goFilter({ status: r.status }));
+    },
     inputChart() {
       const rows = Data.chart.inputs;
-      draw("inputChart", {
-        data: {
-          labels: rows.map((r) => r.label),
-          datasets: [
-            { type: "bar", label: "작업 수", data: rows.map((r) => r.count), backgroundColor: "#2563eb", yAxisID: "y" },
-            { type: "bar", label: "평균 AI 처리 시간(초)", data: rows.map((r) => r.avg_seconds), backgroundColor: "#94a3b8", yAxisID: "y1" },
-          ],
-        },
-        options: {
-          maintainAspectRatio: false,
-          scales: {
-            y: countAxis({ title: { display: true, text: "작업 수" } }),
-            y1: { beginAtZero: true, position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "초" } },
-          },
-          plugins: { legend: { position: "bottom" } },
-        },
-      });
+      View.rowBars("inputChart", rows, (r) => [`${r.label}  ${r.count}건`, r.avg_seconds == null ? "처리 시간 없음" : `평균 처리 ${r.avg_seconds}초`],
+        color("--field", "#8a939a"), () => {});
     },
     trendChart() {
       const rows = Data.chart.trend;

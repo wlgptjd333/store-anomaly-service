@@ -99,7 +99,7 @@
       return `${Util.esc(a.action_id)} ${Util.esc(a.action_name_ko)} ${Util.pct(prob)}`;
     },
     confidenceCell(p) {
-      return `<div class="bar"><span style="width:${(p.confidence * 100).toFixed(0)}%"></span></div>${Util.pct(p.confidence)}`
+      return `<div class="bar" style="--cut:${Config.uncertainBelow}"><span style="width:${(p.confidence * 100).toFixed(0)}%"></span></div>${Util.pct(p.confidence)}`
         + (p.uncertain ? `<br>${View.uncertainBadge(p)}` : "");
     },
     predictionLine(p) {
@@ -123,10 +123,10 @@
           <td class="small">창 ${p.window_count}개<br>유효 Frame ${p.valid_frames}<br>${Util.sec(p.track_seconds)} 보임<br>관절 Conf ${p.mean_keypoint_conf ?? "-"}</td>
         </tr>`;
       }).join("");
-      return `<table class="table">
+      return `<div class="table-wrap"><table class="table">
         <thead><tr><th>Track</th><th>예측 동작</th><th>Confidence</th><th>수행한 동작과</th><th>상위 3개</th><th>입력 품질</th></tr></thead>
-        <tbody>${rows}</tbody></table>
-        <p class="muted small">Confidence ${Util.pct(Config.uncertainBelow)} 미만은 '판단 불확실'로 표시합니다. 17개 동작 중 하나를 고르는 모델이라, 학습하지 않은 동작에도 가장 가까운 동작을 답합니다.</p>`;
+        <tbody>${rows}</tbody></table></div>
+        <p class="muted small">막대의 세로선이 기준 ${Util.pct(Config.uncertainBelow)}입니다. 그보다 낮으면 '판단 불확실'로 표시합니다. 17개 동작 중 하나를 고르는 모델이라, 학습하지 않은 동작에도 가장 가까운 동작을 답합니다.</p>`;
     },
     steps(status) {
       const order = ["PENDING", "STARTED", "DONE"];
@@ -143,7 +143,7 @@
       let msg = { PENDING: "작업을 대기열에 넣었습니다. 앞 작업이 끝나면 시작합니다.", STARTED: "AI 서버가 영상을 분석하고 있습니다…" }[job.status];
       const recording = job.is_recording;            // 서버가 판단 (models.AnalysisJob.is_recording)
       if (job.status === "STARTED" && job.result_message) msg = job.result_message;
-      if (recording) msg = `● 지금 녹화 중 — 카메라 앞에서 동작하세요 (${Config.live.capture_seconds}초)`;
+      if (recording) msg = `지금 녹화 중 — 카메라 앞에서 동작하세요 (${Config.live.capture_seconds}초)`;
       Util.$("#current-message").className = recording ? "recording" : "muted";
       Util.$("#current-message").textContent = msg ?? (job.processing_seconds ? `AI 처리 ${Util.sec(job.processing_seconds)} · 영상 ${Util.sec(job.video_seconds)}` : "");
       if (!job.predictions) { Util.$("#current-result").innerHTML = ""; return; }
@@ -151,7 +151,7 @@
       const video = job.video_url
         ? `<video class="mini" controls preload="metadata" playsinline muted src="${Player.src(job)}"></video>` : "";
       Util.$("#current-result").innerHTML = `<div class="current-grid">${video}<div>${View.resultTable(job)}</div></div>`
-        + `<p><a href="/analyses/${job.id}/">상세 보기 (구간별 예측·영상 이동) →</a></p>`;
+        + `<p><a href="/analyses/${job.id}/">상세 보기 (구간별 예측·영상 이동)</a></p>`;
     },
     history(jobs) {
       const body = Util.$("#history tbody");
@@ -162,7 +162,7 @@
           <td>${j.expected_action ? Util.esc(j.expected_action_display) : "-"}</td>
           <td>${j.predictions.map(View.predictionLine).join("<br>") || (j.status === "FAILURE" ? `<span class="error">${Util.esc(j.error_message)}</span>` : Util.esc(j.result_message) || "-")}</td>
           <td>${View.badge(j)}</td>
-          <td class="nowrap">${Player.playable(j) ? `<a href="/analyses/${j.id}/#video">▶ 보기</a>` : "-"}</td>
+          <td class="nowrap">${Player.playable(j) ? `<a href="/analyses/${j.id}/#video">보기</a>` : "-"}</td>
           <td class="nowrap">${Util.sec(j.processing_seconds)}</td>
           <td class="nowrap">${Util.time(j.created_at)}</td></tr>`).join("")
         : '<tr><td colspan="8" class="muted">아직 분석 기록이 없습니다.</td></tr>';
@@ -222,14 +222,29 @@
       const tracks = (job.predictions || []).filter((p) => p.windows && p.windows.length);
       if (!tracks.length) { el.innerHTML = ""; return; }
       const names = Config.actionNames;
-      const limit = Config.uncertainBelow;
-      el.innerHTML = `<h2>구간별 예측 <span class="muted small">버튼을 누르면 영상이 그 시점으로 이동합니다 · 재생 중인 구간은 진하게</span></h2>`
-        + tracks.map((p) => `<div class="win-row"><span class="win-track">#${p.track_id}</span>${p.windows.map((w) =>
-          `<button type="button" class="win ${w.action_id === p.action_id ? "same" : ""} ${w.confidence < limit ? "low" : ""}"
-             data-start="${w.start_sec}" data-end="${w.end_sec}"
-             title="${Util.esc(w.action_id)} ${Util.esc(names[w.action_id] || "")} · Confidence ${Util.pct(w.confidence)}">
-             <span>${Util.clock(w.start_sec)}–${Util.clock(w.end_sec)}</span> ${Util.esc(w.action_id)} ${Util.esc(names[w.action_id] || "")} ${Util.pct(w.confidence)}</button>`).join("")}</div>`).join("")
-        + '<p class="muted small">창마다 따로 예측한 값입니다. 사람별 최종 예측은 이 창들의 확률 평균이며, 최종과 같은 동작인 창은 테두리로 표시합니다.</p>';
+      const total = Math.max(job.video_seconds || 0, ...tracks.flatMap((p) => p.windows.map((w) => w.end_sec))) || 1;
+      const at = (sec) => `${((sec / total) * 100).toFixed(2)}%`;
+      const cells = Math.max(...tracks.map((p) => p.windows.length));
+      const name = (id) => `${Util.esc(id)} ${Util.esc(names[id] || "")}`;
+      // 창은 서로 겹친다. 시간축에서는 다음 창이 시작하기 전까지를 그 창의 칸으로 그린다 (전체 범위는 title)
+      const row = (p) => p.windows.map((w, i) => {
+        const end = p.windows[i + 1]?.start_sec ?? w.end_sec;
+        const low = w.confidence < Config.uncertainBelow;
+        return `<button type="button" class="win ${w.action_id === p.action_id ? "same" : ""} ${low ? "low" : ""}"
+             style="left:${at(w.start_sec)};width:${at(end - w.start_sec)}" data-start="${w.start_sec}" data-end="${end}"
+             data-text="#${p.track_id} ${name(w.action_id)} ${Util.pct(w.confidence)}"
+             title="${Util.clock(w.start_sec)}–${Util.clock(w.end_sec)} · ${name(w.action_id)} · Confidence ${Util.pct(w.confidence)}">${name(w.action_id)}</button>`;
+      }).join("");
+      const ticks = [0, .25, .5, .75, 1].map((r) => `<span style="left:${r * 100}%">${Util.clock(total * r)}</span>`).join("");
+      el.dataset.total = total;
+      el.innerHTML = `<div class="tl-head"><h2>구간별 예측</h2><p class="tl-now" id="tl-now"></p></div>
+        <div class="tl-scroll"><div class="tl" style="--cells:${cells}">
+          ${tracks.map((p) => `<div class="win-row"><span class="win-track">#${p.track_id}</span>${row(p)}</div>`).join("")}
+          <div class="tl-axis">${ticks}</div><div class="tl-head-line"></div></div></div>
+        <div class="tl-key"><span><i style="background:var(--seg-same)"></i>최종 예측과 같은 동작</span><span><i style="background:var(--seg)"></i>다른 동작</span>
+          <span><i style="background:repeating-linear-gradient(-45deg,#56616a 0 3px,#272e34 3px 6px)"></i>판단 불확실</span><span>칸을 누르면 그 시점으로 이동합니다</span></div>
+        <p class="muted small">창마다 따로 예측한 값이며, 사람별 최종 예측은 이 창들의 확률 평균입니다.</p>`;
+      Player.highlight();
     },
     seek(e) {
       const btn = e.target.closest("button.win");
@@ -241,8 +256,15 @@
     },
     highlight() {
       const t = Util.$("#job-video").currentTime;
-      Util.$$("#video-windows button.win").forEach((b) =>
-        b.classList.toggle("playing", t >= Number(b.dataset.start) && t < Number(b.dataset.end)));
+      const el = Util.$("#video-windows");
+      const now = [];
+      Util.$$("button.win", el).forEach((b) => {
+        const on = t >= Number(b.dataset.start) && t < Number(b.dataset.end);
+        b.classList.toggle("playing", on);
+        if (on) now.push(b.dataset.text);
+      });
+      Util.$(".tl", el)?.style.setProperty("--t", Math.min(1, t / Number(el.dataset.total || 1)));
+      if (Util.$("#tl-now")) Util.$("#tl-now").textContent = `${Util.clock(t)}  ${now.join(" / ") || "예측 없는 구간"}`;
     },
   };
 
@@ -518,7 +540,7 @@
           <td><select class="cam-rotation">${Cameras.rotations.map(([v, label]) =>
             `<option value="${v}" ${c.rotation === v ? "selected" : ""}>${label}</option>`).join("")}</select></td>
           <td><input type="checkbox" class="cam-enabled" ${c.enabled ? "checked" : ""}></td>
-          <td class="nowrap"><button type="button" class="primary small-btn" data-act="save">저장 + 연결 확인</button>
+          <td class="nowrap"><button type="button" class="secondary small-btn" data-act="save">저장 + 연결 확인</button>
             <button type="button" class="danger small-btn" data-act="delete">삭제</button></td></tr>`).join("")
         : '<tr><td colspan="5" class="muted">등록된 카메라가 없습니다.</td></tr>';
     },

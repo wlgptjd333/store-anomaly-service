@@ -16,7 +16,7 @@ flowchart LR
         S["Handlers.submit"]
         L["Live.save<br/>장면 저장·자동 감지"]
         Poll["poll()<br/>2초마다 상태"]
-        V["View.current · Player<br/>결과표 + 영상 + 구간 버튼"]
+        V["View.current · Player<br/>결과표 + 영상 + 구간 시간축"]
     end
     subgraph django["django 컨테이너"]
         VS["views.AnalysisJobViewSet.create<br/>serializers 입력 검사"]
@@ -70,7 +70,7 @@ flowchart LR
 | 4-③ | celery | `tasks._playback` → `playback.make_playback` | 원본 → ffmpeg H.264·최대 720p·소리 없음 → `media/playback/job{id}.mp4` | result_message `결과 저장 중 (재생용 영상 만드는 중)` | 실패해도 **분석 결과는 그대로 저장**, 화면은 원본으로 재생 시도 |
 | 4-④ | celery | `tasks._save_result` | 예측 JSON → `PersonPrediction` 여러 행 (한 transaction) | `SUCCESS`, video_seconds · processing_seconds(AI 시간만) | — |
 | 5 | 브라우저 | `poll()` → `Handlers.finished` → `View.current` | `/status/` 2초마다 → 끝나면 `/api/analyses/{id}/` | 결과표 + 분석한 영상 + '상세 보기' | 15분 넘으면 조회를 멈춤 (Celery 시간 제한과 같음) |
-| 6 | 브라우저 · django | 상세 `Init.detail` · `Player.show` / `page_views.video` | `GET /analyses/{id}/video/` (Range) → 재생용 사본, 없으면 원본 | 구간 버튼을 누르면 그 시점으로 이동, 재생 중인 창은 진하게 | 본인·관리자 외 404 |
+| 6 | 브라우저 · django | 상세 `Init.detail` · `Player.show` / `page_views.video` | `GET /analyses/{id}/video/` (Range) → 재생용 사본, 없으면 원본 | 시간축의 칸을 누르면 그 시점으로 이동, 주황 선이 지금 시점 | 본인·관리자 외 404 |
 
 ## 3. AI 서버 안: `/predict/video` 한 번
 
@@ -108,7 +108,7 @@ flowchart LR
 (`top3` 는 읽기 쉽게 줄여 적었습니다. 실제로는 `{action_id, action_label, action_name_ko, probability}` 목록입니다.
 60fps 영상이라 2 Frame 마다 1개(438개)만 Pose 를 돌렸고, 그중 437개가 유효 Frame 입니다.)
 
-결과 화면의 **구간별 예측** 버튼이 이 `windows` 입니다.
+결과 화면의 **구간별 예측** 시간축이 이 `windows` 입니다.
 위 예에서는 마지막 창(6.5~14.5초, 일어나는 장면)이 25%로 낮아 점선으로 표시됩니다.
 사람별 최종 Confidence 40%는 세 창 확률의 평균입니다.
 
