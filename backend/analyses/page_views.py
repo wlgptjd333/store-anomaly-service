@@ -8,7 +8,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, render
 
 from . import dashboard as dash
-from .actions import ACTION_NAMES, ACTIONS
+from .actions import ACTIONS, ACTION_NAMES, CATEGORY_KO
 from .cameras import allowed_networks_text
 from .models import AnalysisJob, Camera
 from .playback import ranged_file_response
@@ -27,6 +27,7 @@ def _page_context():
         "max_upload_mb": settings.MAX_UPLOAD_MB,
         # analyses.js 가 읽는 값 한 묶음 (json_script "page-config") — JS 에 같은 숫자를 다시 적지 않게
         "page_config": {"live": live, "uncertain_below": settings.UNCERTAIN_BELOW, "action_names": ACTION_NAMES,
+                        "action_categories": {a[0]: a[3] for a in ACTIONS}, "category_names": CATEGORY_KO,
                         "poll_limit_seconds": settings.CELERY_TASK_TIME_LIMIT},
     }
 

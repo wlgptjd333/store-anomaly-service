@@ -10,7 +10,8 @@
   const color = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
   const Config = {
     categoryColor: {                              // 분류 코드(actions.CATEGORY_KO 의 키) → 색. 이름은 서버가 보냄
-      property_damage: "#b8791a", violence: "#c2403a", loitering: "#5b7f95", theft_suspect: "#7a5ea8", emergency: "#1f7f6d",
+      property_damage: color("--c-damage", "#b98000"), violence: color("--c-violence", "#c8371f"), loitering: color("--c-loiter", "#1a9a72"),
+      theft_suspect: color("--c-theft", "#5a35a8"), emergency: color("--c-emergency", "#4c9be6"),
     },
     statusColor: { SUCCESS: "#3f8f5f", FAILURE: "#c2403a", STARTED: "#b8791a", PENDING: "#8a939a" },
     refreshSeconds: 30,

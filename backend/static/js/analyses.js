@@ -61,6 +61,8 @@
     live: page.live ?? { min_seconds: 3, cooldown_seconds: 15, capture_seconds: 8 },
     uncertainBelow: page.uncertain_below ?? 0.3,
     actionNames: page.action_names ?? {},
+    actionCategories: page.action_categories ?? {},
+    categoryNames: page.category_names ?? {},
     preview: { longSeconds: 60, shortSeconds: 3, cpuFactor: 2.5 },   // 미리보기 안내 기준 (Docker CPU 실측: 영상 1초 ≈ 처리 2~2.5초)
   };
 
@@ -230,20 +232,21 @@
       const row = (p) => p.windows.map((w, i) => {
         const end = p.windows[i + 1]?.start_sec ?? w.end_sec;
         const low = w.confidence < Config.uncertainBelow;
-        return `<button type="button" class="win ${w.action_id === p.action_id ? "same" : ""} ${low ? "low" : ""}"
+        return `<button type="button" class="win ${w.action_id === p.action_id ? "same" : ""} ${low ? "low" : ""}" data-cat="${Util.esc(Config.actionCategories[w.action_id] ?? "")}"
              style="left:${at(w.start_sec)};width:${at(end - w.start_sec)}" data-start="${w.start_sec}" data-end="${end}"
              data-text="#${p.track_id} ${name(w.action_id)} ${Util.pct(w.confidence)}"
              title="${Util.clock(w.start_sec)}–${Util.clock(w.end_sec)} · ${name(w.action_id)} · Confidence ${Util.pct(w.confidence)}">${name(w.action_id)}</button>`;
       }).join("");
+      const used = Object.keys(Config.categoryNames).filter((c) => tracks.some((p) => p.windows.some((w) => Config.actionCategories[w.action_id] === c)));
       const ticks = [0, .25, .5, .75, 1].map((r) => `<span style="left:${r * 100}%">${Util.clock(total * r)}</span>`).join("");
       el.dataset.total = total;
       el.innerHTML = `<div class="tl-head"><h2>구간별 예측</h2><p class="tl-now" id="tl-now"></p></div>
         <div class="tl-scroll"><div class="tl" style="--cells:${cells}">
           ${tracks.map((p) => `<div class="win-row"><span class="win-track">#${p.track_id}</span>${row(p)}</div>`).join("")}
           <div class="tl-axis">${ticks}</div><div class="tl-head-line"></div></div></div>
-        <div class="tl-key"><span><i style="background:var(--seg-same)"></i>최종 예측과 같은 동작</span><span><i style="background:var(--seg)"></i>다른 동작</span>
-          <span><i style="background:repeating-linear-gradient(-45deg,#56616a 0 3px,#272e34 3px 6px)"></i>판단 불확실</span><span>칸을 누르면 그 시점으로 이동합니다</span></div>
-        <p class="muted small">창마다 따로 예측한 값이며, 사람별 최종 예측은 이 창들의 확률 평균입니다.</p>`;
+        <div class="tl-key">${used.map((c) => `<span><i data-cat="${c}"></i>${Util.esc(Config.categoryNames[c] ?? c)}</span>`).join("")}
+          <span><i class="low"></i>판단 불확실</span><span>칸을 누르면 그 시점으로 이동</span></div>
+        <p class="muted small">최종 예측은 이 구간들의 평균입니다.</p>`;
       Player.highlight();
     },
     seek(e) {
