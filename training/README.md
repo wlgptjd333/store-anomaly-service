@@ -1,16 +1,16 @@
 # training/ — 무인 상점 이상행동 인식 모델 만들기
 
-> 이 폴더는 [store-anomaly-service](../README.md) 의 **학습 부분**입니다. 11/25 까지 따로 있던 `unmanned-store-anomaly` 저장소를 커밋 기록째 옮겼습니다 (`git log -- training`).
-> 웹 서비스는 위 폴더의 `backend/`·`ai_service/` 이고, AI 서버는 이 폴더의 `src/` 를 그대로 씁니다.
+> 이 폴더는 [store-anomaly-service](../README.md) 의 **학습 부분**이다. 11/25 까지 따로 있던 `unmanned-store-anomaly` 저장소를 커밋 기록째 옮겼다 (`git log -- training`).
+> 웹 서비스는 위 폴더의 `backend/`·`ai_service/` 이고, AI 서버는 이 폴더의 `src/` 를 그대로 쓴다.
 
-무인 아이스크림 할인점 CCTV 를 가정하고, 사람의 **2D 자세(Pose)** 로 매장 안 이상행동을 찾는 개인 프로젝트입니다.
-학습 영상은 5명의 동작을 직접 촬영했고, 정리·학습·평가는 혼자 했습니다.
+무인 아이스크림 할인점 CCTV 를 가정하고, 사람의 **2D 자세(Pose)** 로 매장 안 이상행동을 찾는 개인 프로젝트다.
+학습 영상은 팀이 함께 촬영했고(5명), 정리·학습·평가는 혼자 했다.
 
 - 입력: 핸드폰으로 찍은 RGB 영상 (정면·측면, 11/23 뒷모습 추가)
 - 방법: YOLO Pose → COCO 17 Keypoint → 정규화 Feature → Frame 을 시간 순서로 묶은 Sequence
 - 목표: 기물 파손·폭력·배회·절도 의심·응급(쓰러짐) 동작을 Sequence 로 구분
 
-왜 이렇게 만들었는지(원본을 그대로 둔 이유, YOLO 를 고른 이유, 정규화·라벨·구간·개인정보 결정)는 [기술 결정 기록](docs/DESIGN_DECISIONS.md)에 숫자와 함께 적었습니다.
+왜 이렇게 만들었는지(원본을 그대로 둔 이유, YOLO 를 고른 이유, 정규화·라벨·구간·개인정보 결정)는 [기술 결정 기록](docs/DESIGN_DECISIONS.md)에 숫자와 함께 적었다.
 정규화 방식 비교(이미지 기준 vs 몸 기준)는 [정규화 비교 분석](docs/NORMALIZATION_ANALYSIS.md), 동작 분류 Baseline(기본 방식 vs 개선 방식)은 [Baseline 성능평가](docs/BASELINE_EVALUATION.md), 전체 문서 목록은 [docs/README.md](docs/README.md).
 
 **영상을 더 찍거나 다시 학습해서 서비스 모델을 바꿀 때는 [Runbook](docs/RETRAIN_RUNBOOK.md) 순서대로** (사람이 적는 칸, 새 사람·새 방향 넣는 법, 서비스 `update_model.sh` 까지).
@@ -37,16 +37,16 @@
 | A016 | 뒤로 넘어지기 | `fall_backward` | A16 뒤로 기절하기 | 응급 |
 | A017 | 앞으로 넘어지기 | `fall_forward` | A17 걸려 넘어지기 (앞으로) | 응급 |
 
-번호·이름은 **통일 표기**(A001~A017)로 씁니다. 웹 서비스·대시보드도 이 표기입니다 (11/24).
-이 저장소 안의 영상 이름(`T03_S04_A05_T01_F`)·실험 표·11/24 전 문서는 처음 번호(A01~A17)를 그대로 쓰며, 순서가 같아 **A01 = A001 … A17 = A017** 입니다.
+번호·이름은 **통일 표기**(A001~A017)로 쓴다. 웹 서비스·대시보드도 이 표기다 (11/24).
+이 저장소 안의 영상 이름(`T03_S04_A05_T01_F`)·실험 표·11/24 전 문서는 처음 번호(A01~A17)를 그대로 쓰며, 순서가 같아 **A01 = A001 … A17 = A017** 이다.
 
 ![동작 17개 뼈대](docs/images/actions_skeleton.png)
 
-얼굴이 나오지 않게 원본 영상 없이 관절 뼈대만 그렸습니다 (`scripts/08_draw_skeleton_figure.py`).
+얼굴이 나오지 않게 원본 영상 없이 관절 뼈대만 그렸다 (`scripts/08_draw_skeleton_figure.py`).
 
 정의 원본: [`configs/action_classes.csv`](configs/action_classes.csv)
 
-라벨 검수에서 이름과 실제 촬영 모습이 다른 동작은 `filmed_as` 열에 적었습니다.
+라벨 검수에서 이름과 실제 촬영 모습이 다른 동작은 `filmed_as` 열에 적었다.
 
 | ID | 실제 촬영 모습 |
 |---|---|
@@ -62,20 +62,20 @@
   `01_build_manifest.py` 가 이 저장소 번호로 되돌려 방향 `B` 로 붙임
 - 이름 규칙: `T03_S{참가자}_A{동작}_T{테이크}_{F|S|B}` (예: `T03_S01_A07_T01_F` = 참가자 1, 바닥에 앉기, 정면)
 - 목록: [`configs/clip_manifest.csv`](configs/clip_manifest.csv), 영상 상태: [`reports/tables/video_inventory.csv`](reports/tables/video_inventory.csv)
-- **촬영 원본·실명 대응표는 올리지 않습니다** (얼굴·이름이 나옴). 참가자는 가명 S01~S05 로만 씁니다.
+- **촬영 원본·실명 대응표는 올리지 않는다** (얼굴·이름이 나옴). 참가자는 가명 S01~S05 로만 쓴다.
 
 ### 팀 통일 라벨 (2026-11-23)
 
-공동 데이터 저장소에서 사람 번호·동작 번호·동작 이름을 하나로 맞췄습니다 (예: `S04_A001_T01`).
-이 저장소는 그 전에 만든 번호로 검수·학습을 끝냈기 때문에, **영상·구간·Feature 는 그대로 두고 이름표만 바꿔** 산출물을 다시 냈습니다.
+공동 데이터 저장소에서 사람 번호·동작 번호·동작 이름을 하나로 맞췄다 (예: `S04_A001_T01`).
+이 저장소는 그 전에 만든 번호로 검수·학습을 끝냈기 때문에, **영상·구간·Feature 는 그대로 두고 이름표만 바꿔** 산출물을 다시 냈다.
 
 - 대응표: [`configs/unified_label_map.csv`](configs/unified_label_map.csv)
   - 사람: 이 저장소 S01→S03, S02→S01, S03→S02, S04·S05 는 같음 → **Train 3명·Validation S04·Test S05 구성은 그대로**
   - 방향: 정면 F → `T01`, 측면 S → `T02`, 뒤 B → `T03`
   - 동작: `A01`→`A001` … `A17`→`A017` (예: A13 테이블 내려치기 = `shotgun`, A15 = `fall_sideways`)
 - 변환: `scripts/16_export_unified_labels.py` → [`reports/unified/`](reports/unified/) (영상 목록·구간·Split·예측·동작별 F1·사람 검수)
-- 확인: 통일 번호로 다시 학습해도 **영상마다 예측이 같고 정확도도 같습니다** ([`verify_same_results.csv`](reports/unified/verify_same_results.csv): 구간 모델 Val 76.5% / Test 70.6%, 영상 전체 모델 Val 73.5% / Test 61.8%).
-- 웹 서비스(store-anomaly-service)는 11/24 부터 통일 번호·이름으로 보여 줍니다: `15_export_service_model.py` 가 Class 를 통일 번호로 바꿔 내보냄 (예측 확률은 예전 번호로 학습한 것과 똑같음, 차이 0.0 확인). 예전 번호로 내보내려면 `--repo-ids`.
+- 확인: 통일 번호로 다시 학습해도 **영상마다 예측이 같고 정확도도 같다** ([`verify_same_results.csv`](reports/unified/verify_same_results.csv): 구간 모델 Val 76.5% / Test 70.6%, 영상 전체 모델 Val 73.5% / Test 61.8%).
+- 웹 서비스(store-anomaly-service)는 11/24 부터 통일 번호·이름으로 보여 준다: `15_export_service_model.py` 가 Class 를 통일 번호로 바꿔 내보냄 (예측 확률은 예전 번호로 학습한 것과 똑같음, 차이 0.0 확인). 예전 번호로 내보내려면 `--repo-ids`.
 
 ## Pipeline
 
@@ -196,7 +196,7 @@ cd store-anomaly-service/training
 uv sync
 source .venv/bin/activate
 
-# 영상은 data/rgb/videos/<clip_id>.mp4 에 둡니다 (팀 드라이브에서 받기)
+# 영상은 data/rgb/videos/<clip_id>.mp4 에 둔다 (팀 드라이브에서 받기)
 python scripts/02_check_videos.py
 python scripts/03_build_sequences.py --clip T03_S04_A01_T01_F --save-video
 python scripts/03_build_sequences.py --all
@@ -222,7 +222,7 @@ python scripts/15_export_service_model.py --pose 11m --aug 2 --extra-csv reports
 python scripts/07_render_overlay.py --subject S04   # YOLO 다시 안 돌림, 영상 1개 약 10초
 ```
 
-`yolo11n-pose.pt`·`yolo11m-pose.pt` 는 첫 실행 때 Ultralytics 가 자동으로 받습니다.
+`yolo11n-pose.pt`·`yolo11m-pose.pt` 는 첫 실행 때 Ultralytics 가 자동으로 받는다.
 
 ## 다음 할 일
 
@@ -245,4 +245,4 @@ python scripts/07_render_overlay.py --subject S04   # YOLO 다시 안 돌림, �
 ## 출처
 
 실험 저장소 [`vision-ai-lab/subject10_pose_action`](https://github.com/wlgptjd333/vision-ai-lab/tree/main/subject10_pose_action) 에서 시작했고,
-2026-11-17 `unmanned-store-anomaly` 저장소로 옮겼고(이전 기록은 그쪽 커밋 `b3d6c32`, `3e0e9a5`), 2026-11-25 그 저장소를 기록째 이 폴더로 합쳤습니다.
+2026-11-17 `unmanned-store-anomaly` 저장소로 옮겼고(이전 기록은 그쪽 커밋 `b3d6c32`, `3e0e9a5`), 2026-11-25 그 저장소를 기록째 이 폴더로 합쳤다.
