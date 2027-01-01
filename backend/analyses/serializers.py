@@ -90,20 +90,20 @@ class AnalysisJobCreateSerializer(serializers.ModelSerializer):
         if kind == AnalysisJob.InputType.UPLOAD:
             video = attrs.get("video")
             if not video:
-                raise serializers.ValidationError({"video": "분석할 영상 파일을 선택하세요."})
+                raise serializers.ValidationError({"video": "분석할 영상 파일 선택 필요"})
             ext = Path(video.name).suffix.lower()
             if ext not in settings.ALLOWED_VIDEO_EXTENSIONS:
                 raise serializers.ValidationError(
-                    {"video": f"영상 파일만 올릴 수 있습니다 ({', '.join(settings.ALLOWED_VIDEO_EXTENSIONS)})."})
+                    {"video": f"영상 파일만 가능 ({', '.join(settings.ALLOWED_VIDEO_EXTENSIONS)})"})
             if video.size > settings.MAX_UPLOAD_MB * 1024 * 1024:
-                raise serializers.ValidationError({"video": f"{settings.MAX_UPLOAD_MB} MB 이하 영상만 올릴 수 있습니다."})
+                raise serializers.ValidationError({"video": f"{settings.MAX_UPLOAD_MB} MB 이하 영상만 가능"})
             attrs["camera_name"] = ""
         elif kind == AnalysisJob.InputType.IPWEBCAM:
             name = attrs.get("camera_name", "")
             enabled = list(Camera.objects.filter(enabled=True).values_list("name", flat=True))
             if name not in enabled:
-                allowed = ", ".join(enabled) or "없음 (관리자가 카메라를 등록해야 합니다)"
-                raise serializers.ValidationError({"camera_name": f"허용된 카메라만 쓸 수 있습니다. 허용 목록: {allowed}"})
+                allowed = ", ".join(enabled) or "없음 (관리자 등록 필요)"
+                raise serializers.ValidationError({"camera_name": f"허용된 카메라만 가능. 허용 목록: {allowed}"})
             attrs.pop("video", None)
             attrs["source"] = AnalysisJob.Source.CAPTURE
         return attrs

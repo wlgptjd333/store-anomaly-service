@@ -2,14 +2,19 @@
 {% block title %}로그인{% endblock %}
 {% block content %}
 <section class="narrow">
+  <div class="login-art"><svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M360 0 176 240H360Z" fill="#3a3e8c"/>
+<g fill="#8086d8"><path d="M0 76h132v7H0zM0 140h132v7H0zM0 204h132v7H0z"/></g>
+<g><path fill="#ffc42e" d="M14 40h22v36H14zM94 170h26v34H94z"/><path fill="#f07a5a" d="M44 48h30v28H44zM14 104h20v36H14z"/><path fill="#7fd1b0" d="M84 32h18v44H84zM76 112h34v28H76zM18 176h40v28H18z"/><path fill="#eceaff" d="M108 46h18v30h-18zM42 98h24v42H42zM68 166h20v38H68z"/></g>
+<g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M262 96v62M262 158l-18 34 2 40M262 158l24 32v42M262 100l24 30-6 28M262 100l-36 14-34 2"/></g><circle cx="262" cy="66" r="18" fill="#fff"/>
+<path d="M166 82h34v30h-34z" fill="#f07a5a"/><path d="M150 34h166v196H150z" fill="none" stroke="#ffc42e" stroke-width="5" stroke-dasharray="14 10"/></svg></div>
   <h1>로그인</h1>
-  {% if form.errors %}<p class="error">아이디 또는 비밀번호가 맞지 않습니다.</p>{% endif %}
+  {% if form.errors %}<p class="error">아이디 또는 비밀번호 불일치</p>{% endif %}
   <form method="post">{% csrf_token %}
     <label>아이디 <input type="text" name="username" autofocus required></label>
     <label>비밀번호 <input type="password" name="password" required></label>
     <input type="hidden" name="next" value="{{ next }}">
     <button class="primary" type="submit">로그인</button>
   </form>
-  <p class="muted">계정이 없나요? <a href="{% url 'signup' %}">회원가입</a></p>
+  <p class="muted">계정이 없다면 <a href="{% url 'signup' %}">회원가입</a></p>
 </section>
 {% endblock %}

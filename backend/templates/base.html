@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}무인 상점 이상행동 분석{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232c2f73'/%3E%3Cpath d='M12 12h40v40H12z' fill='none' stroke='%23ffc42e' stroke-width='5' stroke-dasharray='10 6'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   {% block head %}{% endblock %}
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="{% url 'analyses:index' %}"><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><path fill="#46525c" d="M0 4h8v10H0z"/><path fill="#c9d3da" d="M9 4h8v10H9zM18 4h8v10h-8z"/><path fill="#ff8a1f" d="M12 0h2v18h-2z"/></svg>무인 상점 이상행동 분석</a>
+    <a class="brand" href="{% url 'analyses:index' %}"><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><path fill="#ffc42e" d="M0 4h8v10H0z"/><path fill="#f2714a" d="M9 4h8v10H9z"/><path fill="#58c79c" d="M18 4h8v10h-8z"/><path fill="#fff" d="M12 0h2v18h-2z"/></svg>무인 상점 이상행동 분석</a>
     <nav>
       {% if user.is_authenticated %}
         <a href="{% url 'analyses:index' %}" {% if request.resolver_match.view_name == "analyses:index" %}aria-current="page"{% endif %}>AI 분석</a>

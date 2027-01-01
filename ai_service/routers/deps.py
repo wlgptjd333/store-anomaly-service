@@ -6,5 +6,5 @@ def ready_bundle(request: Request):
     """모델이 준비됐을 때만 (아니면 503 — 이유는 /health 의 model.error)"""
     bundle = request.app.state.bundle
     if not bundle.ready:
-        raise HTTPException(503, f"모델이 준비되지 않았습니다: {bundle.error}")
+        raise HTTPException(503, f"모델 준비 안 됨: {bundle.error}")
     return bundle

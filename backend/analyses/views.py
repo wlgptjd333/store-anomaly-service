@@ -47,7 +47,7 @@ class AnalysisJobViewSet(viewsets.ModelViewSet):
         job = self.get_object()
         if not job.is_finished:
             # 지우면 Celery Worker 가 끝날 때 결과 저장이 실패하고, 쓰던 영상 파일도 사라진다
-            return Response({"detail": "분석 중인 작업은 삭제할 수 없습니다. 완료되거나 실패한 뒤 삭제하세요."},
+            return Response({"detail": "분석 중인 작업은 삭제 불가. 완료 또는 실패 후 가능"},
                             status=status.HTTP_409_CONFLICT)
         # PersonPrediction 은 on_delete=CASCADE, 원본·재생용 영상 파일은 models.delete_video_files(post_delete)가 지움
         job.delete()

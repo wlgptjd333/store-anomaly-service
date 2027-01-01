@@ -10,7 +10,8 @@
   const color = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
   const Config = {
     categoryColor: {                              // 분류 코드(actions.CATEGORY_KO 의 키) → 색. 이름은 서버가 보냄
-      property_damage: "#b8791a", violence: "#c2403a", loitering: "#5b7f95", theft_suspect: "#7a5ea8", emergency: "#1f7f6d",
+      property_damage: color("--c-damage", "#b98000"), violence: color("--c-violence", "#c8371f"), loitering: color("--c-loiter", "#1a9a72"),
+      theft_suspect: color("--c-theft", "#5a35a8"), emergency: color("--c-emergency", "#4c9be6"),
     },
     statusColor: { SUCCESS: "#3f8f5f", FAILURE: "#c2403a", STARTED: "#b8791a", PENDING: "#8a939a" },
     refreshSeconds: 30,
@@ -59,7 +60,7 @@
       legend.className = "legend";
       legend.innerHTML = Object.entries(Data.chart.categories)
         .map(([code, name]) => `<span><i style="background:${Config.categoryColor[code]}"></i>${name}</span>`).join("")
-        + '<span><i style="background:#9ca3af55"></i>옅은 색 = 판단 불확실</span><span>막대를 누르면 아래 목록이 그 동작으로 걸러집니다</span>';
+        + '<span><i style="background:#9ca3af55"></i>옅은 색 = 판단 불확실</span><span>막대를 누르면 아래 목록 필터</span>';
       document.getElementById("actionChart").parentElement.after(legend);
     },
     rowBars(id, rows, label, fill, onPick) {        // 가로 막대 한 줄씩. 값은 이름 옆에 적어 축을 읽지 않아도 된다

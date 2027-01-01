@@ -113,7 +113,7 @@ def track_people(pose_model, frame: np.ndarray, cfg: dict, device, persist: bool
 def extract_tracks(video_path: str, pose_model, cfg: dict, device) -> VideoResult:
     cap = cv2.VideoCapture(str(video_path))
     if not cap.isOpened():
-        raise VideoReadError("영상 파일을 열 수 없습니다. MP4 등 정상적인 영상인지 확인하세요.")
+        raise VideoReadError("영상 파일 열기 실패, MP4 등 정상 영상인지 확인")
     fps = cap.get(cv2.CAP_PROP_FPS) or 0.0
     if not fps or fps != fps or fps > 240:
         fps = 30.0
@@ -138,6 +138,6 @@ def extract_tracks(video_path: str, pose_model, cfg: dict, device) -> VideoResul
                 tracks.setdefault(person.track_id, TrackData()).add(t, person)
     cap.release()
     if n == 0:
-        raise VideoReadError("영상에서 Frame 을 읽지 못했습니다. 파일이 손상됐거나 지원하지 않는 형식입니다.")
+        raise VideoReadError("영상에서 Frame 읽기 실패. 손상됐거나 지원하지 않는 형식")
     return VideoResult(tracks=tracks, frames=n, fps=round(fps, 3), width=w, height=h,
                        pose_seconds=round(time.perf_counter() - t0, 2))
